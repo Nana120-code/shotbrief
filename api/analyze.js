@@ -13,11 +13,13 @@ module.exports = async (req, res) => {
     const b64 = Buffer.from(await img.arrayBuffer()).toString('base64');
     const mime = img.headers.get('content-type') || 'image/jpeg';
     let last = null; const tries = [];
-    for (const model of ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']) {
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
+    for (const model of ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']) {
+      const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 14000);
+      let r; try { r = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-        body: JSON.stringify({ model, max_tokens: 700, temperature: 0.3, messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: `data:${mime};base64,${b64}` } }] }] }),
-      });
+        body: JSON.stringify({ model, max_tokens: 700, temperature: 0.3, messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: `data:${mime};base64,${b64}` } }] }] }), signal: ctrl.signal,
+      }); } catch (er) { clearTimeout(tm); tries.push(model + ':timeout'); continue; }
+      clearTimeout(tm);
       if (r.ok) {
         const d = await r.json(); const t = (d.choices && d.choices[0].message.content) || '';
         const m = t.match(/\{[\s\S]*\}/); if (!m) { last = 'no json'; continue; }
