@@ -480,3 +480,7 @@ a.opt { text-decoration: none; color: var(--text); }
 .glass-pill::before { content: ""; position: absolute; inset: -4px; }
 .topbar.overlay .icon-btn.glass + .icon-btn.glass { margin-left: 2px; }
 .topbar.overlay > div:last-child { padding-right: 8px; }
+/* 브리 lives in the board's bottom bar — never covers the grid */
+.bri-btn { position: relative; width: 52px; height: 52px; border-radius: 26px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; flex: none; }
+.bri-btn img { width: 44px; height: 44px; object-fit: contain; }
+.bri-btn i { position: absolute; top: -6px; right: -6px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 12px; font-style: normal; font-weight: 700; display: grid; place-items: center; }
