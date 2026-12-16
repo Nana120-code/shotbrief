@@ -541,7 +541,7 @@ const BRI_QUICK = ['최종 후보 추천해 줘', '팀 의견 요약해 줘', '�
 function briBoard(bid) {
   const b = S.boards[bid];
   return { title: b.title, date: b.date, max: MAX, selectedCount: b.sel.length,
-    candidates: b.cands.map(id => ({ id, title: C[id].title, tags: C[id].tags, tone: C[id].tone, texture: C[id].texture, light: C[id].light,
+    candidates: b.cands.map(id => ({ id, title: C[id].title, tags: C[id].tags, tone: C[id].tone, light: C[id].light,
       selected: b.sel.includes(id), favorite: S.favs.includes(id), note: S.notes[id] || '', comments: allComments(id).map(c => Array.isArray(c) ? `${c[1]}: ${c[3]}` : `나: ${c.x}`) })) };
 }
 function briMsgHtml(bid, m, k) {
