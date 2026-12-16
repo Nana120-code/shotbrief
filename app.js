@@ -204,7 +204,7 @@ R.home = () => {
   const others = Object.entries(S.boards).filter(([k]) => k !== 'blue' && (homeFilter === 'all' || S.boards[k].status === homeFilter));
   const counts = s => Object.values(S.boards).filter(x => s === 'all' || x.status === s).length;
   const opinions = b.cands.reduce((n, id) => n + allComments(id).length, 0);
-  return `<section class="screen" style="padding-bottom:110px">
+  return `<section class="screen" style="padding-bottom:180px">
   <div class="hero tall" ${bg(b.hero)}>
     <div class="topbar overlay" style="padding:0 8px 0 20px"><b style="letter-spacing:.3em;font-size:13px">SHOTBRIEF</b><div style="display:flex">
       <button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button>
@@ -221,7 +221,7 @@ R.home = () => {
     <button class="todo" data-go="#/candidate/leather"><span class="n">${allComments('leather').length}</span><span><b>팀 의견에 답해 주세요</b><small>카라멜 가죽 가방 · 포토그래퍼</small></span></button>
     <button class="todo" data-act="reviewLink" data-b="blue"><span class="n">${b.days}일</span><span><b>검토 링크가 곧 만료돼요</b><small>블루 룩 촬영 · 연장하거나 새로 만들 수 있어요</small></span></button>
     <button class="todo" data-go="#/board/blue"><span class="n">${MAX - b.sel.length}</span><span><b>최종 후보를 ${MAX - b.sel.length}장 더 골라 주세요</b><small>블루 룩 촬영 · ${b.sel.length} / ${MAX}장 선택</small></span></button></div>
-  </section>${tabbar('home')}`;
+  </section><button class="ai-bubble home" data-act="ai" data-b="blue" aria-label="AI 도우미 브리에게 묻기"><img src="img/bri.webp" alt="" /><span>브리에게 묻기</span></button>${tabbar('home')}`;
 };
 
 let boardTab = 'all', boardView = 'grid', boardSort = 'recent';
@@ -554,7 +554,7 @@ function briApply(bid, k) {
   if (m.action.type === 'select') { let n = 0; m.action.ids.forEach(id => { if (!b.sel.includes(id) && b.sel.length < MAX) { b.sel.push(id); n++; } }); save(); toast(`최종 후보에 ${n}장 추가했어요 · ${b.sel.length} / ${MAX}장`); }
   if (m.action.type === 'notes') { Object.entries(m.action.notes).forEach(([id, v]) => S.notes[id] = v); save(); toast('촬영 참고 요소를 채웠어요'); }
   m.done = true; briRender(bid);
-  if (location.hash.startsWith("#/board/")) render();
+  render();
 }
 
 function handle(a, d, el) {
