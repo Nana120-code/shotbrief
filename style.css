@@ -463,3 +463,9 @@ a.opt { text-decoration: none; color: var(--text); }
 .hero-actions { display: flex; gap: 8px; margin-top: 18px; }
 .hero-actions .btn { height: 46px; flex: 1; }
 .hero-actions .btn:first-child { flex: 1.15; }
+.hero-actions .btn { flex: 0 0 auto; padding: 0 24px; }
+.bri-todo img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.bri-todo > span { flex: 1; }
+.bri-todo svg { color: var(--sub); }
+.hero-actions .btn:first-child { flex: 0 0 auto; padding: 0 26px; }
+[data-theme="light"] .tag.done, [data-theme="light"] .tag.review, [data-theme="light"] .tag.draft, [data-theme="light"] .tag { background: rgba(14,14,15,.62); color: #fff; }
