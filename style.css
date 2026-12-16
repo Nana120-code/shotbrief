@@ -312,3 +312,11 @@ a { color: inherit; }
 .welcome .arch { height: clamp(200px, 44dvh, 372px); flex: none; }
 .wel-cta { margin-top: auto; padding: 20px 20px 28px; }
 .splash .arch { width: min(250px, 60vw); height: min(330px, 40dvh); }
+:where(svg:not([width])) { width: 20px; height: 20px; flex: none; }
+.dashed svg { width: 20px; height: 20px; }
+.ai-bubble { height: 56px; padding: 0 18px 0 6px; border-radius: 28px; gap: 4px; }
+.ai-bubble img { width: 48px; height: 48px; object-fit: contain; animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-3px) rotate(-4deg); } }
+.bri-head { display: flex; align-items: center; gap: 12px; }
+.bri-head img { width: 64px; height: 64px; object-fit: contain; }
+.bri-head h3 { font-size: 20px; }

@@ -97,8 +97,8 @@ const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList
 /* sheet / dialog */
 const layer = $('#sheet');
 const closeLayer = () => { layer.classList.remove('open'); setTimeout(() => { if (!layer.classList.contains('open')) layer.innerHTML = ''; }, 300); };
-const openSheet = (title, body) => {
-  layer.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="handle"></div><div class="hd"><h3 class="serif">${esc(title)}</h3><button class="icon-btn" data-act="close" aria-label="닫기">${I.close}</button></div>${body}</div>`;
+const openSheet = (title, body, head) => {
+  layer.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="handle"></div><div class="hd">${head || `<h3 class="serif">${esc(title)}</h3>`}<button class="icon-btn" data-act="close" aria-label="닫기">${I.close}</button></div>${body}</div>`;
   requestAnimationFrame(() => layer.classList.add('open'));
 };
 const confirmDialog = (title, msg, okLabel, onOk, danger = true) => {
@@ -204,7 +204,7 @@ R.home = () => {
     <button class="todo" data-go="#/candidate/leather"><span class="n">${allComments('leather').length}</span><span><b>팀 의견에 답해 주세요</b><small>카라멜 가죽 가방 · 포토그래퍼</small></span></button>
     <button class="todo" data-act="reviewLink" data-b="blue"><span class="n">${b.days}일</span><span><b>검토 링크가 곧 만료돼요</b><small>블루 룩 촬영 · 연장하거나 새로 만들 수 있어요</small></span></button>
     <button class="todo" data-go="#/board/blue"><span class="n">${MAX - b.sel.length}</span><span><b>최종 후보를 ${MAX - b.sel.length}장 더 골라 주세요</b><small>블루 룩 촬영 · ${b.sel.length} / ${MAX}장 선택</small></span></button></div>
-  ${tabbar('home')}</section>`;
+  </section>${tabbar('home')}`;
 };
 
 let boardTab = 'all', boardView = 'grid', boardSort = 'recent';
@@ -232,7 +232,7 @@ R.board = (bid) => {
     <div style="display:flex"><button class="icon-btn" data-act="view" data-v="grid" aria-label="그리드 보기" style="${boardView==='grid'?'background:var(--surface2)':''}">${I.grid}</button><button class="icon-btn" data-act="view" data-v="list" aria-label="목록 보기" style="${boardView==='list'?'background:var(--surface2)':''}">${I.list}</button></div></div>
   ${ids.length ? (boardView === 'grid' ? `<div class="grid">${ids.map(card).join('')}</div>` : ids.map(row).join('')) : empty(I.plus, emptyMsg[0], emptyMsg[1], emptyMsg[2])}
   </section>
-  ${b.cands.length ? `<button class="ai-bubble" data-act="ai" data-b="${bid}"><b>✦</b> 브리에게 묻기</button>` : ''}
+  ${b.cands.length ? `<button class="ai-bubble" data-act="ai" data-b="${bid}" aria-label="AI 도우미 브리에게 묻기"><img src="img/bri.webp" alt="" /><span>브리에게 묻기</span></button>` : ''}
   <div class="bar"><div class="count" style="flex:1"><small>최종 후보</small><b id="selCount">${b.sel.length} / ${MAX}장</b></div>
     ${b.published ? `<button class="btn" data-go="#/share/${bid}">공유본 보기 ${I.arrow}</button>` : `<button class="btn" data-act="toEdit" data-b="${bid}" ${b.sel.length ? '' : 'disabled'}>최종안 만들기 ${I.arrow}</button>`}</div>`;
 };
@@ -267,12 +267,12 @@ let anaTab = 0;
 
 R.add = (bid) => `<section class="screen">
   <div class="topbar"><button class="icon-btn" data-act="addClose" data-b="${bid}" aria-label="닫기">${I.close}</button><span class="title">후보 추가</span><span style="width:44px"></span></div>
-  <div class="pad"><h1 class="serif" style="font-size:24px;margin:8px 0 8px">핀 링크를 붙여 넣어 주세요</h1><p class="sub">한 줄에 링크 하나씩, 최대 10개까지 한 번에 추가할 수 있어요.</p>
+  <div class="pad" style="padding-bottom:120px"><h1 class="serif" style="font-size:24px;margin:8px 0 8px">핀 링크를 붙여 넣어 주세요</h1><p class="sub">한 줄에 링크 하나씩, 최대 10개까지 한 번에 추가할 수 있어요.</p>
   <div style="display:flex;justify-content:space-between;margin:24px 0 8px"><label class="label" for="pins" style="margin:0">핀 링크</label><span class="meta" id="lineCount">0줄 / 10</span></div>
   <textarea class="field" id="pins" placeholder="https://pin.it/..."></textarea>
   <button class="text-btn" style="padding:10px 0" data-act="sample">예시 링크 넣기</button>
-  <div id="addResult"></div></div>
-  <div class="bar" style="padding-top:14px"><button class="btn block" id="addBtn" disabled>후보 추가하기</button></div></section>`;
+  <div id="addResult"></div></div></section>
+  <div class="bar" style="padding-top:14px"><button class="btn block" id="addBtn" disabled>후보 추가하기</button></div>`;
 
 R.edit = (bid) => {
   const b = S.boards[bid]; if (!b) return R.notfound();
@@ -310,7 +310,7 @@ R.favorites = () => {
   ${S.favs.length ? `<div class="chips" style="margin-bottom:18px"><button class="chip ${favFilter==='all'?'on':''}" data-act="favFilter" data-f="all">전체 ${S.favs.length}</button>${Object.entries(S.boards).map(([k,x]) => { const n = S.favs.filter(i => x.cands.includes(i)).length; return n ? `<button class="chip ${favFilter===k?'on':''}" data-act="favFilter" data-f="${k}">${esc(x.title)} ${n}</button>` : ''; }).join('')}</div>
     <div class="grid">${ids.map(id => `<div class="card" data-go="#/candidate/${id}"><div class="ph" ${bg(C[id].img)}></div>${bmBtn(id)}<p class="t">${esc(C[id].title)}</p></div>`).join('')}</div>`
   : empty(I.bookmark, '즐겨찾기가 비어 있어요', '작업 보드에서 북마크를 누르면<br>다시 볼 사진을 여기에 모아 둘 수 있어요.', `<button class="btn" data-go="#/board/blue">작업 보드로 가기</button>`)}
-  ${tabbar('fav')}</section>`;
+  </section>${tabbar('fav')}`;
 };
 
 R.account = () => {
@@ -328,7 +328,7 @@ R.account = () => {
     <button data-go="#/terms">${I.copy}<span class="grow">이용약관 · 개인정보 처리방침</span>${I.chev}</button></div>
   <button class="text-btn" style="width:100%;color:var(--danger);margin-top:14px" data-act="logout">로그아웃</button>
   <p class="meta" style="text-align:center;font-size:12px;opacity:.7">ShotBrief 1.0.0 · <button class="link" style="font-size:12px;min-height:0" data-act="reset">데모 데이터 초기화</button></p>
-  ${tabbar('account')}</section>`;
+  </section>${tabbar('account')}`;
 };
 
 R.search = () => `<section class="screen">
@@ -502,7 +502,7 @@ function handle(a, d, el) {
     case 'shareSheet': openSheet('결과 링크 공유', `<p class="sub">촬영팀은 로그인 없이 브리프를 볼 수 있어요.</p><button class="opt" data-act="copyLink" data-b="${bid}">링크 복사 ${I.copy.replace('<svg','<svg width="20" height="20"')}</button><button class="opt" data-act="teamView" data-b="${bid}">촬영팀 화면으로 보기 ${I.chev}</button>`); break;
     case 'copyLink': closeLayer(); copy(location.origin + location.pathname + `#/share/${bid}?team=1`); toast('결과 링크를 복사했어요'); break;
     case 'ai': { const b = S.boards[bid]; const rec = b.cands.filter(i => !b.sel.includes(i)).sort((x, y) => allComments(y).length - allComments(x).length).slice(0, 3);
-      openSheet('✦ 브리', `<div class="msg">안녕하세요, 브리예요. ‘${esc(b.title)}’ 보드를 도와드릴게요.</div><button class="opt" data-act="aiRec" data-b="${bid}">✦ 최종 후보 추천해 줘 ${I.chev}</button><button class="opt" data-act="aiNotes" data-b="${bid}">✦ 촬영 참고 요소 자동 작성 ${I.chev}</button><div id="aiOut"></div>`); el._rec = rec; break; }
+      openSheet('브리', `<div class="msg">안녕하세요, 브리예요. ‘${esc(b.title)}’ 보드를 도와드릴게요.<br>팀 의견 ${b.cands.reduce((n,i)=>n+allComments(i).length,0)}개와 후보 ${b.cands.length}장을 보고 있어요.</div><p class="eyebrow" style="margin:16px 0 4px">이어서 할 수 있어요</p><button class="opt" data-act="aiRec" data-b="${bid}">✦ 최종 후보 추천해 줘 ${I.chev}</button><button class="opt" data-act="aiNotes" data-b="${bid}">✦ 촬영 참고 요소 자동 작성 ${I.chev}</button><div id="aiOut"></div>`, `<div class="bri-head"><img id="briImg" src="img/bri-talk.webp" alt="브리" /><div><h3 class="serif">브리</h3><p class="meta">AI 촬영 도우미 · ${esc(b.title)}</p></div></div>`); el._rec = rec; break; }
     case 'aiRec': { const b = S.boards[bid]; const rec = b.cands.filter(i => !b.sel.includes(i)).sort((x, y) => allComments(y).length - allComments(x).length).slice(0, Math.min(3, MAX - b.sel.length)); const out = $('#aiOut');
       out.innerHTML = `<div class="msg me">최종 후보 추천해 줘</div><div class="msg typing"><span></span><span></span><span></span></div>`;
       setTimeout(() => { out.innerHTML = `<div class="msg me">최종 후보 추천해 줘</div>` + (rec.length ? `<div class="msg">팀 의견과 색감 조화를 보면 이 ${rec.length}장을 추천해요.<br>${rec.map(i => `· <b>${esc(C[i].title)}</b>`).join('<br>')}</div><button class="btn block" data-act="aiApply" data-b="${bid}" data-ids="${rec.join(',')}">추천대로 ${rec.length}장 선택하기</button>` : `<div class="msg">이미 고를 수 있는 후보를 모두 골랐어요.</div>`); }, 1200); break; }
