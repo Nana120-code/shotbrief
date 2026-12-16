@@ -484,3 +484,16 @@ a.opt { text-decoration: none; color: var(--text); }
 .bri-btn { position: relative; width: 52px; height: 52px; border-radius: 26px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; flex: none; }
 .bri-btn img { width: 44px; height: 44px; object-fit: contain; }
 .bri-btn i { position: absolute; top: -6px; right: -6px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 12px; font-style: normal; font-weight: 700; display: grid; place-items: center; }
+/* 브리 floating button: gentle idle motion + soft pulse ring */
+.ai-bubble img { animation: briIdle 3.2s ease-in-out infinite !important; transform-origin: 50% 90%; }
+@keyframes briIdle {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  20% { transform: translateY(-4px) rotate(-6deg); }
+  40% { transform: translateY(0) rotate(0); }
+  55% { transform: translateY(-2px) rotate(5deg); }
+  70% { transform: translateY(0) rotate(0); }
+}
+.ai-bubble::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: briPulse 3.2s ease-out infinite; pointer-events: none; }
+@keyframes briPulse { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
+.ai-bubble:active img { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ai-bubble img, .ai-bubble::before { animation: none !important; } }
