@@ -467,7 +467,7 @@ function after(name, args) {
   }
   if (name === 'candidate') {
     const id = args[0];
-    if (S.extra && S.extra[id] && S.extra[id].img && !S.extra[id].ai && !S.extra[id].aiTried) analyzePin(id);
+    if (S.extra && S.extra[id] && S.extra[id].img && !S.extra[id].ai && !analyzing[id] && !analyzing['s:' + id]) { analyzing['s:' + id] = true; S.extra[id].aiTried = false; analyzePin(id); }
     const pk = C[id] && (C[id].gallery || [C[id].img])[galIdx];
     if (pk && !PAL[pk] && /^https?:/.test(pk)) {
       const im = new Image(); im.crossOrigin = 'anonymous';
