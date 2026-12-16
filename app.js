@@ -111,6 +111,7 @@ const confirmDialog = (title, msg, okLabel, onOk, danger = true) => {
   $('#dlgOk').onclick = () => { closeLayer(); onOk(); };
 };
 layer.addEventListener('click', e => { const a = e.target.closest('[data-act="close"]'); if (a) closeLayer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && layer.classList.contains('open')) closeLayer(); });
 
 /* theme */
 const applyTheme = () => {
@@ -244,7 +245,7 @@ R.board = (bid) => {
   const card = id => `<div class="card ${b.sel.includes(id)?'sel':''}" data-go="#/candidate/${id}?b=${bid}"><div class="ph" ${bg(C[id].img)}></div>${bmBtn(id)}<p class="t">${esc(C[id].title)}</p><div class="row">${finalPill(bid, id)}<span class="cm">${I.comment}${allComments(id).length}</span></div></div>`;
   const row = id => `<div class="listrow" data-go="#/candidate/${id}?b=${bid}"><div class="ph" ${bg(C[id].img)}></div><div class="t">${esc(C[id].title)}<small>의견 ${allComments(id).length}</small></div>${finalPill(bid, id)}</div>`;
   const emptyMsg = { all:['아직 후보가 없어요','Pinterest 핀 링크를 붙여 넣으면<br>사진과 정보를 자동으로 가져와요.', `<button class="btn" data-go="#/add/${bid}">+ 핀 링크 추가</button>`], sel:['아직 고른 최종 후보가 없어요','카드의 ‘+ 최종 후보’를 눌러<br>브리프에 넣을 사진을 골라 주세요.', ''], fav:['즐겨찾기한 후보가 없어요','북마크를 누르면 다시 볼 사진을<br>모아 둘 수 있어요.', ''], cm:['의견이 달린 후보가 없어요','검토 링크를 팀에 공유하면<br>로그인 없이 의견을 남길 수 있어요.', `<button class="btn" data-act="reviewLink" data-b="${bid}">검토 링크 만들기</button>`] }[boardTab];
-  return `<section class="screen" style="padding-bottom:130px">
+  return `<section class="screen" style="padding-bottom:210px">
   <div class="hero" ${bg(b.hero)}>
     <div class="topbar overlay" style="padding:0 4px"><button class="back-link" data-back="#/home">${I.back}보드 목록</button><div style="display:flex">
       <button class="icon-btn" data-go="#/add/${bid}" aria-label="후보 추가">${I.plus}</button><button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button><button class="icon-btn" data-act="boardMore" data-b="${bid}" aria-label="더보기">${I.more}</button></div></div>
@@ -341,7 +342,7 @@ R.account = () => {
   const totalSel = Object.values(S.boards).reduce((n, b) => n + b.sel.length, 0);
   return `<section class="screen" style="padding-bottom:110px">
   <div class="pad" style="padding-top:64px"><p class="eyebrow">My account</p>
-    <div style="display:flex;align-items:center;gap:14px;margin-top:14px"><div style="width:64px;height:64px;border-radius:32px;background:url('${IMG('model')}') center 15%/cover"></div><div><h1 class="serif" style="font-size:24px">${esc(S.name || (!S.email || S.email === 'minji@studio.com' ? '김민지' : S.email.split('@')[0]))}</h1><p class="meta">${esc(S.email || 'minji@studio.com')} · ${esc(S.role || '포토 디렉터')}</p></div><button class="pill" style="margin-left:auto" data-act="profile">편집</button></div></div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:14px"><div style="width:64px;height:64px;border-radius:32px;background:url('${IMG('model')}') center 15%/cover"></div><div><h1 class="serif" style="font-size:24px">${esc(S.name || (!S.email || S.email === 'minji@studio.com' ? '김민지' : S.email.split('@')[0]))}</h1><p class="meta">${esc(S.role || '포토 디렉터')}</p><p class="meta" style="font-size:12px">${esc(S.email || 'minji@studio.com')}</p></div><button class="pill" style="margin-left:auto;flex:none" data-act="profile">편집</button></div></div>
   <div class="stats"><div><b>${Object.keys(S.boards).length}</b><small>촬영 보드</small></div><div><b>${totalSel}</b><small>최종 후보</small></div><div><b>${Object.values(S.boards).filter(b => b.published).length}</b><small>공유한 브리프</small></div></div>
   <div class="menu">
     <div>${S.theme==='dark'?I.moon:I.sun}<span class="grow">화면 테마</span><span class="seg"><button class="${S.theme==='light'?'on':''}" data-act="setTheme" data-t="light">라이트</button><button class="${S.theme==='dark'?'on':''}" data-act="setTheme" data-t="dark">다크</button></span></div>
