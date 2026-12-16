@@ -333,3 +333,16 @@ a { color: inherit; }
 .mn-tx b { font-size: 13px; display: flex; justify-content: space-between; } .mn-tx b small { opacity: .6; font-weight: 400; }
 .mn-tx strong { font-size: 15px; letter-spacing: .08em; }
 .mn-tx > small { opacity: .6; font-size: 11px; }
+.bri-sheet { display: flex; flex-direction: column; height: 78%; max-height: 78%; overflow: hidden; padding-bottom: 20px; }
+.bri-log { flex: 1; overflow-y: auto; padding: 8px 0 4px; scrollbar-width: none; }
+.bri-log::-webkit-scrollbar { display: none; }
+.bri-row { display: flex; gap: 8px; align-items: flex-end; }
+.bri-row img { width: 34px; height: 34px; object-fit: contain; flex: none; margin-bottom: 10px; }
+.bri-row .msg { border-bottom-left-radius: 4px; }
+.msg.me { border-bottom-right-radius: 4px; width: fit-content; margin-left: auto; max-width: 80%; }
+.bri-act { margin-left: 42px !important; width: calc(100% - 42px) !important; }
+.bri-chips { padding: 6px 0 10px; flex-wrap: wrap; overflow: visible; }
+.bri-chips .chip { height: 34px; font-size: 13px; }
+.bri-form { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+.bri-form input { flex: 1; height: 48px; border-radius: 24px; border: 1px solid var(--border); background: var(--bg); padding: 0 18px; outline: none; }
+.bri-form input:focus { border-color: var(--accent); }

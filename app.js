@@ -489,6 +489,74 @@ app.addEventListener('click', e => {
 });
 layer.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { closeLayer(); go(g.dataset.go); return; } const a = e.target.closest('[data-act]:not([data-act="close"])'); if (a) handle(a.dataset.act, a.dataset, a); });
 
+/* ---------- 브리 · AI chat ---------- */
+const briChat = {};
+const BRI_QUICK = ['최종 후보 추천해 줘', '팀 의견 요약해 줘', '촬영 참고 요소 써 줘', '조명은 어떻게 할까?'];
+function briBoard(bid) {
+  const b = S.boards[bid];
+  return { title: b.title, date: b.date, max: MAX, selectedCount: b.sel.length,
+    candidates: b.cands.map(id => ({ id, title: C[id].title, tags: C[id].tags, tone: C[id].tone, texture: C[id].texture, light: C[id].light,
+      selected: b.sel.includes(id), favorite: S.favs.includes(id), note: S.notes[id] || '', comments: allComments(id).map(c => Array.isArray(c) ? `${c[1]}: ${c[3]}` : `나: ${c.x}`) })) };
+}
+function briMsgHtml(bid, m, k) {
+  if (m.role === 'user') return `<div class="msg me">${esc(m.content)}</div>`;
+  const act = m.action && m.action.type ? `<button class="btn block bri-act" style="height:44px;margin:-2px 0 12px" data-act="briAct" data-b="${bid}" data-k="${k}" ${m.done ? 'disabled' : ''}>${m.done ? '적용했어요 ✓' : esc(m.action.label || (m.action.type === 'select' ? '추천대로 선택하기' : '참고 요소 채우기'))}</button>` : '';
+  return `<div class="bri-row"><img src="img/bri.webp" alt="" /><div class="msg">${esc(m.content).replace(/\n/g, '<br>')}</div></div>${act}`;
+}
+function briRender(bid) {
+  const box = $('#briLog'); if (!box) return;
+  const log = briChat[bid];
+  box.innerHTML = log.map((m, k) => briMsgHtml(bid, m, k)).join('') + (log.busy ? `<div class="bri-row"><img src="img/bri-talk.webp" alt="" /><div class="msg typing"><span></span><span></span><span></span></div></div>` : '');
+  box.scrollTop = box.scrollHeight;
+  const q = $('#briQuick'); if (q) q.style.display = log.some(m => m.role === 'user') ? 'none' : '';
+  const sb = $('#briSend'), inp = $('#briIn'); if (sb && inp) sb.disabled = log.busy || !inp.value.trim();
+}
+function openBri(bid) {
+  const b = S.boards[bid];
+  if (!briChat[bid]) { briChat[bid] = [{ role: 'assistant', content: `안녕하세요, 브리예요! ‘${b.title}’ 보드의 후보 ${b.cands.length}장과 팀 의견 ${b.cands.reduce((n, i) => n + allComments(i).length, 0)}개를 보고 있어요. 무엇이든 물어보세요.` }]; }
+  openSheet('브리', `<div class="bri-log" id="briLog"></div>
+    <div class="chips bri-chips" id="briQuick">${BRI_QUICK.map(q => `<button class="chip" data-act="briQuick" data-b="${bid}" data-q="${esc(q)}">✦ ${q}</button>`).join('')}</div>
+    <form class="bri-form" id="briForm"><input id="briIn" placeholder="브리에게 물어보세요" maxlength="300" autocomplete="off" aria-label="브리에게 보낼 메시지" /><button class="send" id="briSend" type="submit" disabled aria-label="보내기">${I.arrowUp}</button></form>`,
+    `<div class="bri-head"><img src="img/bri-talk.webp" alt="브리" /><div><h3 class="serif">브리</h3><p class="meta">AI 촬영 도우미 · ${esc(b.title)}</p></div></div>`);
+  layer.querySelector('.sheet').classList.add('bri-sheet');
+  briRender(bid);
+  const inp = $('#briIn');
+  inp.oninput = () => { $('#briSend').disabled = briChat[bid].busy || !inp.value.trim(); };
+  $('#briForm').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v || briChat[bid].busy) return; inp.value = ''; briSend(bid, v); };
+}
+async function briSend(bid, text) {
+  const log = briChat[bid]; if (log.busy) return;
+  log.push({ role: 'user', content: text }); log.busy = true; briRender(bid);
+  let reply, action = null;
+  try {
+    const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 25000);
+    const r = await fetch('/api/bri', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+      body: JSON.stringify({ board: briBoard(bid), messages: log.filter(m => m.role === 'user' || m.role === 'assistant').map(m => ({ role: m.role, content: m.content })) }) });
+    clearTimeout(t);
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json(); reply = j.reply; action = j.action;
+  } catch (e) { const f = briOffline(bid, text); reply = f.reply; action = f.action; }
+  const b = S.boards[bid];
+  if (action && action.type === 'select') { action.ids = (action.ids || []).filter(id => b.cands.includes(id) && !b.sel.includes(id)).slice(0, MAX - b.sel.length); if (!action.ids.length) action = null; }
+  if (action && action.type === 'notes') { const n = {}; Object.entries(action.notes || {}).forEach(([id, v]) => { if (b.cands.includes(id) && v) n[id] = String(v).slice(0, 120); }); action.notes = n; if (!Object.keys(n).length) action = null; }
+  log.busy = false; log.push({ role: 'assistant', content: reply || '음… 다시 한 번 말해 줄래요?', action });
+  briRender(bid);
+}
+function briOffline(bid, text) {
+  const b = S.boards[bid];
+  const rest = b.cands.filter(i => !b.sel.includes(i)).sort((x, y) => allComments(y).length - allComments(x).length).slice(0, Math.min(3, MAX - b.sel.length));
+  if (/추천|골라|선택/.test(text) && rest.length) return { reply: `지금은 연결이 불안정해서 간단히 볼게요. 팀 의견이 많은 순으로 이 ${rest.length}장을 추천해요.\n${rest.map(i => '· ' + C[i].title).join('\n')}`, action: { type: 'select', ids: rest, label: `추천대로 ${rest.length}장 선택하기` } };
+  if (/참고|요소|노트/.test(text) && b.sel.length) { const n = {}; b.sel.forEach(i => n[i] = C[i].light.split('·')[0].trim() + '으로 ' + C[i].texture.split('·')[0].trim() + ' 강조'); return { reply: '최종 후보마다 촬영 참고 요소를 정리했어요.', action: { type: 'notes', notes: n, label: '참고 요소 채우기' } }; }
+  return { reply: '지금은 연결이 불안정해요. 잠시 후 다시 물어봐 주세요.', action: null };
+}
+function briApply(bid, k) {
+  const m = briChat[bid][k]; if (!m || !m.action || m.done) return; const b = S.boards[bid];
+  if (m.action.type === 'select') { let n = 0; m.action.ids.forEach(id => { if (!b.sel.includes(id) && b.sel.length < MAX) { b.sel.push(id); n++; } }); save(); toast(`최종 후보에 ${n}장 추가했어요 · ${b.sel.length} / ${MAX}장`); }
+  if (m.action.type === 'notes') { Object.entries(m.action.notes).forEach(([id, v]) => S.notes[id] = v); save(); toast('촬영 참고 요소를 채웠어요'); }
+  m.done = true; briRender(bid);
+  if (location.hash.startsWith("#/board/")) render();
+}
+
 function handle(a, d, el) {
   const bid = d.b;
   switch (a) {
@@ -537,13 +605,9 @@ function handle(a, d, el) {
       b.published = true; b.status = 'done'; b.ver = (b.ver || 0) + 1; save(); go('#/share/' + bid); setTimeout(() => toast(`버전 ${b.ver}을 발행했어요`), 300); break; }
     case 'shareSheet': openSheet('결과 링크 공유', `<p class="sub">촬영팀은 로그인 없이 브리프를 볼 수 있어요.</p><button class="opt" data-act="copyLink" data-b="${bid}">링크 복사 ${I.copy.replace('<svg','<svg width="20" height="20"')}</button><button class="opt" data-act="teamView" data-b="${bid}">촬영팀 화면으로 보기 ${I.chev}</button>`); break;
     case 'copyLink': closeLayer(); copy(location.origin + location.pathname + `#/share/${bid}?team=1`); toast('결과 링크를 복사했어요'); break;
-    case 'ai': { const b = S.boards[bid]; const rec = b.cands.filter(i => !b.sel.includes(i)).sort((x, y) => allComments(y).length - allComments(x).length).slice(0, 3);
-      openSheet('브리', `<div class="msg">안녕하세요, 브리예요. ‘${esc(b.title)}’ 보드를 도와드릴게요.<br>팀 의견 ${b.cands.reduce((n,i)=>n+allComments(i).length,0)}개와 후보 ${b.cands.length}장을 보고 있어요.</div><p class="eyebrow" style="margin:16px 0 4px">이어서 할 수 있어요</p><button class="opt" data-act="aiRec" data-b="${bid}">✦ 최종 후보 추천해 줘 ${I.chev}</button><button class="opt" data-act="aiNotes" data-b="${bid}">✦ 촬영 참고 요소 자동 작성 ${I.chev}</button><div id="aiOut"></div>`, `<div class="bri-head"><img id="briImg" src="img/bri-talk.webp" alt="브리" /><div><h3 class="serif">브리</h3><p class="meta">AI 촬영 도우미 · ${esc(b.title)}</p></div></div>`); el._rec = rec; break; }
-    case 'aiRec': { const b = S.boards[bid]; const rec = b.cands.filter(i => !b.sel.includes(i)).sort((x, y) => allComments(y).length - allComments(x).length).slice(0, Math.min(3, MAX - b.sel.length)); const out = $('#aiOut');
-      out.innerHTML = `<div class="msg me">최종 후보 추천해 줘</div><div class="msg typing"><span></span><span></span><span></span></div>`;
-      setTimeout(() => { out.innerHTML = `<div class="msg me">최종 후보 추천해 줘</div>` + (rec.length ? `<div class="msg">팀 의견과 색감 조화를 보면 이 ${rec.length}장을 추천해요.<br>${rec.map(i => `· <b>${esc(C[i].title)}</b>`).join('<br>')}</div><button class="btn block" data-act="aiApply" data-b="${bid}" data-ids="${rec.join(',')}">추천대로 ${rec.length}장 선택하기</button>` : `<div class="msg">이미 고를 수 있는 후보를 모두 골랐어요.</div>`); }, 1200); break; }
-    case 'aiApply': { d.ids.split(',').forEach(i => togglePick(bid, i, true)); closeLayer(); boardTab = 'sel'; render(); toast(`최종 후보 ${S.boards[bid].sel.length} / ${MAX}장`); break; }
-    case 'aiNotes': { const b = S.boards[bid]; if (!b.sel.length) { $('#aiOut').innerHTML = `<div class="msg">먼저 최종 후보를 골라 주세요.</div>`; return; } b.sel.forEach(i => { if (!(S.notes[i]||'').trim()) S.notes[i] = C[i].light.split('·')[0].trim() + '으로 ' + C[i].texture.split('·')[0].trim() + ' 강조'; }); save(); closeLayer(); go('#/edit/' + bid); setTimeout(() => toast('브리가 참고 요소를 채웠어요'), 300); break; }
+    case 'ai': openBri(bid); break;
+    case 'briQuick': briSend(bid, d.q); break;
+    case 'briAct': briApply(bid, +d.k); break;
     case 'addClose': { const ta = $('#pins'); if (ta && ta.value.trim()) confirmDialog('입력을 그만둘까요?', '붙여 넣은 링크는 저장되지 않아요.', '나가기', () => back('#/board/' + bid), false); else back('#/board/' + bid); break; }
     case 'sample': { const ta = $('#pins'); ta.value = 'https://pin.it/blue-shirt\nhttps://pin.it/caramel-bag\npinterest 링크 아님'; ta.dispatchEvent(new Event('input')); break; }
     case 'favFilter': favFilter = d.f; render(); break;
