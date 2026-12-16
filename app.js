@@ -158,7 +158,7 @@ R.welcome = () => { const w = WEL[welIdx]; return `<section class="screen welcom
   <div class="arch" ${bg(w[3])} data-act="welNext"><div class="mini"><span ${bg('fabric')}></span><span ${bg('leather')}></span><span ${bg('buckle')}></span></div></div>
   <div class="dots">${WEL.map((_,i) => `<i class="${i===welIdx?'on':''}"></i>`).join('')}</div>
   <div class="pad"><p class="eyebrow">${w[0]}</p><h1 class="serif h1" style="margin:8px 0 12px">${w[1]}</h1><p class="sub" style="font-size:15px">${w[2]}</p></div>
-  <div class="pad" style="position:absolute;left:0;right:0;bottom:30px">
+  <div class="wel-cta">
     ${welIdx < 2 ? `<button class="btn block" data-act="welNext">다음 ${I.arrow}</button>` : `<button class="btn block" data-go="#/login">이메일로 시작하기</button>`}
     <button class="text-btn" style="width:100%;color:var(--text)" data-go="#/login">이미 계정이 있어요</button></div></section>`; };
 
