@@ -56,6 +56,7 @@ async function callAI(p, payload) {
 function clean(s, n) { return String(s || '').slice(0, n); }
 
 module.exports = async (req, res) => {
+  if (req.method === 'GET' && req.query && req.query.models === '7f3k') { const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` } }); const j = await r.json(); res.status(200).json((j.data || []).map(m => m.id)); return; }
   if (req.method === 'GET' && req.query && req.query.ping === '7f3k') { const out = []; for (const p of providers(req)) { const t = Date.now(); const o = await callAI(p, { max_tokens: 40, messages: [{ role: 'user', content: '조명 팁 한 줄, 한국어로' }] }); out.push({ p: p.name, ms: Date.now() - t, ok: o && o.ok, model: o && o.model, status: o && o.status, text: o && o.ok ? o.data.choices[0].message.content.slice(0, 60) : (o && o.detail || '').slice(0, 120) }); } res.status(200).json(out); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
