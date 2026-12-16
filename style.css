@@ -401,3 +401,17 @@ a.opt { text-decoration: none; color: var(--text); }
 .feat-list li:first-child { border-top: 0; }
 .feat-list b { display: block; font-size: 14px; }
 .feat-list span { opacity: .65; }
+/* Horizontal scrollers: keep the 20px side margin at both ends (incl. scroll-snap) */
+.carousel { scroll-padding-inline: 20px; gap: 12px; }
+.carousel::after, .chips::after { content: ""; flex: 0 0 8px; }
+.bcard { width: 150px; height: 200px; }
+/* Home hero slideshow (crossfade + slow zoom) */
+.slides { overflow: hidden; background: #111; }
+.slides .slide { position: absolute; inset: 0; background-size: cover; background-position: center 30%; opacity: 0; transform: scale(1.06); transition: opacity 1s ease, transform 3.5s ease-out; }
+.slides .slide.on { opacity: 1; transform: scale(1); }
+.slides::before { z-index: 1; }
+.slides .inner, .slides .topbar { z-index: 2; }
+.slide-dots { position: absolute; z-index: 2; top: 112px; right: 20px; display: flex; gap: 4px; }
+.slide-dots i { width: 6px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.45); transition: all .4s; }
+.slide-dots i.on { width: 16px; background: #fff; }
+@media (prefers-reduced-motion: reduce) { .slides .slide { transition: none; } }

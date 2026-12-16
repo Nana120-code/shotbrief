@@ -216,13 +216,16 @@ function sendOtp() {
 function fillOtp(code) { const ins = [...document.querySelectorAll('#otp input')]; if (!ins.length) return; ins.forEach((el, i) => el.value = code[i] || ''); ins[5].focus(); ins[5].dispatchEvent(new Event('input', { bubbles: true })); }
 
 let homeFilter = 'all';
+const HERO_SLIDES = ['model', 'jacket', 'denimshirt', 'window', 'leather'];
+let heroIdx = 0, heroTimer = null;
 R.home = () => {
   const b = S.boards.blue;
   const others = Object.entries(S.boards).filter(([k]) => k !== 'blue' && (homeFilter === 'all' || S.boards[k].status === homeFilter));
   const counts = s => Object.values(S.boards).filter(x => s === 'all' || x.status === s).length;
   const opinions = b.cands.reduce((n, id) => n + allComments(id).length, 0);
   return `<section class="screen" style="padding-bottom:180px">
-  <div class="hero tall" ${bg(b.hero)}>
+  <div class="hero tall slides">${HERO_SLIDES.map((k, i) => `<div class="slide ${i === heroIdx ? 'on' : ''}" ${bg(k)}></div>`).join('')}
+    <div class="slide-dots" aria-hidden="true">${HERO_SLIDES.map((_, i) => `<i class="${i === heroIdx ? 'on' : ''}"></i>`).join('')}</div>
     <div class="topbar overlay" style="padding:0 8px 0 20px"><b style="letter-spacing:.3em;font-size:13px">SHOTBRIEF</b><div style="display:flex">
       <button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button>
       <button class="icon-btn" data-go="#/notifications" aria-label="알림">${I.bell}${S.notifs?'<i class="dot"></i>':''}</button>
@@ -482,6 +485,14 @@ window.addEventListener('hashchange', () => { pushNav(); closeLayer(); render();
 
 /* ---------- per-screen wiring ---------- */
 function after(name, args) {
+  clearInterval(heroTimer);
+  if (name === 'home' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    heroTimer = setInterval(() => {
+      const sl = document.querySelectorAll('.slides .slide'), dots = document.querySelectorAll('.slide-dots i'); if (!sl.length) { clearInterval(heroTimer); return; }
+      heroIdx = (heroIdx + 1) % sl.length;
+      sl.forEach((x, i) => x.classList.toggle('on', i === heroIdx)); dots.forEach((x, i) => x.classList.toggle('on', i === heroIdx));
+    }, 2500);
+  }
   if (name === 'login') {
     $('#loginForm').onsubmit = e => { e.preventDefault(); const v = $('#email').value.trim(); const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
       $('#email').classList.toggle('err', !ok); const h = $('#emailHelp'); h.classList.toggle('err', !ok); h.textContent = ok ? '회사 이메일을 쓰면 팀 보드를 바로 볼 수 있어요.' : (v ? '이메일 형식을 확인해 주세요. 예: name@studio.com' : '이메일을 입력해 주세요.');
