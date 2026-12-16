@@ -1,0 +1,530 @@
+/* ShotBrief web app · UI/UX 기말평가
+   Single-page app with hash routing. No build step, no dependencies. */
+(() => {
+'use strict';
+
+/* ---------- icons ---------- */
+const I = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15L6 16zM10 20a2 2 0 004 0"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>',
+  bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21V3z"/></svg>',
+  bookmarkF: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21V3z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>',
+  heartF: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>',
+  comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5z"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>',
+  arrowUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 00-2 2v10"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>',
+  zoom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M11 8v6M8 11h6"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1v-9.5z"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  sort: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>',
+  team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 010 7M18 15c2 .6 3.2 2.2 3.8 5"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+  help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2M12 17h.01"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" width="16" height="16"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7z"/></svg>',
+  google: '<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+};
+
+/* ---------- data ---------- */
+const IMG = k => `img/${k}.webp`;
+const PAL = {"board-caramel":["#202222","#625F56","#98988A","#B7BAAC","#DBDFD7"],"board-studio":["#4C4641","#7F756F","#8E837C","#998D85","#C0B3AB"],"board-winter":["#1C1C1F","#6A686B","#A7A09F","#CABEB6","#E5D8CF"],"buckle":["#191B26","#635B59","#B7AFA9","#C3BDB9","#D0CAC5"],"denimshirt":["#565351","#91877D","#BEAB99","#CEB9A2","#DCCBB8"],"diffuse":["#837F7A","#A8A7A4","#C0BFBE","#CBCBCD","#DFE1E5"],"fabric":["#141D2A","#1B2533","#222F3E","#344457","#5C7087"],"flatlay":["#3E2C20","#645B55","#93887F","#A69B94","#B9AFA8"],"jacket":["#3E352F","#655D56","#867B74","#CFBCAD","#F0E4DA"],"leather":["#8E5435","#B6A9A1","#BCB3AE","#C0B7B2","#C3BAB5"],"model":["#8A755E","#A28D74","#B6A086","#CBB69C","#D6C2A9"],"strap":["#5C311C","#845941","#AEA196","#CEC5BC","#DAD1C9"],"studio":["#7C7265","#A09489","#B5ABA2","#CAC4BE","#ECE7E1"],"watch":["#462F23","#936F5A","#9E9186","#AA9B90","#DBC5B5"],"window":["#302B27","#524F4C","#716051","#978A7A","#D7CCBE"]};
+const C = {
+  fabric:     { title:'블루 원단 질감', img:'fabric', tags:['색감','질감'], tone:'딥 네이비 계열 · 저채도 · 차가운 톤', texture:'트윌 조직이 선명한 데님 · 굵은 결', light:'측광 45° · 결을 따라 부드러운 그림자',
+                comments:[['포','포토그래퍼','10분 전','결이 잘 보여서 메인 컷 배경으로 좋아요.'],['스','스타일리스트','1시간 전','카라멜 가죽과 톤이 잘 맞아요.']] },
+  leather:    { title:'카라멜 가죽 가방', img:'leather', gallery:['leather','strap','flatlay'], tags:['소품','질감'], tone:'웜 그레이 배경 + 카라멜 브라운 포인트', texture:'세미 글로시 소가죽 · 스티치 디테일', light:'정면 소프트박스 · 바닥 그림자 약하게',
+                comments:[['포','포토그래퍼','10분 전','가죽 결이 잘 보여서 히어로 컷 후보로 좋아요.']] },
+  studio:     { title:'밝은 스튜디오', img:'studio', tags:['장소','조명'], tone:'따뜻한 뉴트럴 · 밝은 베이지', texture:'매트한 페이퍼 배경 · 우드 플로어', light:'창가 자연광 · 오후 3시 사선광', comments:[] },
+  buckle:     { title:'버클 디테일', img:'buckle', tags:['소품','색감'], tone:'네이비 웨빙 + 골드 하드웨어', texture:'캔버스 웨빙 · 광택 금속', light:'상단 확산광 · 금속 하이라이트', comments:[] },
+  jacket:     { title:'측면광 레더 재킷', img:'jacket', tags:['조명','포즈','스타일링'], tone:'데님 블루 · 코냑 브라운', texture:'워싱 데님 · 부드러운 가죽', light:'창문 측면광 · 벽에 창틀 그림자', comments:[['스','스타일리스트','어제','가방은 어깨에 짧게 메는 게 좋아요.']] },
+  flatlay:    { title:'데님·가죽 플랫레이', img:'flatlay', tags:['구도','색감'], tone:'토프 + 초콜릿 브라운 · 데님 블루', texture:'린넨 배경 · 데님 · 가죽', light:'위에서 내려오는 확산광', comments:[] },
+  diffuse:    { title:'확산광 스튜디오', img:'diffuse', tags:['조명','장소','구도'], tone:'뉴트럴 화이트 · 라이트 그레이', texture:'호리존 페이퍼 · 콘크리트 바닥', light:'옥타박스 키라이트 + 실크 반사판', comments:[] },
+  watch:      { title:'손목 시계 디테일', img:'watch', tags:['포즈','소품'], tone:'코냑 브라운 · 웜 화이트', texture:'풀그레인 가죽 · 데님 커프', light:'창가 역광 · 손등 하이라이트', comments:[] },
+  denimshirt: { title:'데님 셔츠 착용', img:'denimshirt', tags:['스타일링','색감'], tone:'라이트 데님 · 크림 · 베이지', texture:'워싱 데님 · 코튼 치노', light:'정면 소프트라이트 · 벽 그림자 약하게', comments:[['포','포토그래퍼','2일 전','소매 롤업 디테일이 예뻐요.'],['스','스타일리스트','2일 전','벨트는 브라운으로 고정할게요.']] },
+  window:     { title:'창가 자연광', img:'window', tags:['조명','장소','포즈'], tone:'웜 베이지 · 소프트 블루', texture:'데님 · 페인트 벽', light:'오후 창가 직사광 · 창틀 그림자', comments:[] },
+  strap:      { title:'가죽 스트랩 디테일', img:'strap', tags:['질감','소품'], tone:'카라멜 · 웜 그레이', texture:'스티치 가죽 · 린넨 배경', light:'사선 측광 · 스티치 강조', comments:[['포','포토그래퍼','3일 전','스티치에 초점 맞춰서 매크로로 찍을게요.']] },
+};
+const B0 = {
+  blue:    { title:'블루 룩 촬영', status:'progress', date:'11월 20일 촬영 · 팀원 3명', hero:'model', cands:['fabric','leather','studio','buckle','jacket','flatlay','diffuse','watch','denimshirt','window','strap'], sel:['fabric'], days:6 },
+  caramel: { title:'캐러멜 백 클로즈업', status:'review', date:'11월 14일 촬영 · 팀원 3명', hero:'board-caramel', cands:['leather','strap','watch','buckle'], sel:[], days:2 },
+  winter:  { title:'윈터 데님 룩북', status:'done', date:'11월 8일 촬영 · 버전 2 발행', hero:'board-winter', cands:['denimshirt','jacket','flatlay','window'], sel:['denimshirt','jacket','flatlay','window'], published:true },
+  studio:  { title:'스튜디오 조명 테스트', status:'draft', date:'촬영일 미정 · 나 혼자', hero:'board-studio', cands:['studio','diffuse','window'], sel:[] },
+};
+const STATUS = { progress:['진행 중',''], review:['검토 중','review'], done:['발행됨','done'], draft:['초안','draft'] };
+const CATS = ['색감','질감','조명','구도','스타일링','소품','포즈','장소'];
+const CAT_IMG = { 색감:'fabric', 질감:'strap', 조명:'window', 구도:'flatlay', 스타일링:'denimshirt', 소품:'buckle', 포즈:'jacket', 장소:'studio' };
+const MAX = 10;
+
+const addExtra = id => { const e = S.extra[id]; C[id] = Object.assign({}, C[e.src], { title: e.title, gallery: null, comments: [], extra: true }); };
+/* ---------- state ---------- */
+const KEY = 'shotbrief-state-v1';
+const fresh = () => ({ theme:'dark', loggedIn:false, boards: JSON.parse(JSON.stringify(B0)), favs:['fabric','studio','buckle'], my:{}, notes:{ fabric:'원단 결이 보이도록 측광으로 근접 촬영' }, notifs:true, notifPrefs:{ comment:true, review:true, publish:false }, extraCount:0 });
+let S;
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
+if (S.extra) Object.keys(S.extra).forEach(addExtra);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const bg = k => `style="background-image:url('${IMG(k)}')"`;
+const go = (h) => { location.hash = h; };
+const back = (fallback) => { if (history.length > 1 && sessionStorage.getItem('sb-nav')) history.back(); else go(fallback); };
+const allComments = id => [...C[id].comments, ...(S.my[id] || [])];
+const boardOf = id => Object.keys(S.boards).find(b => S.boards[b].cands.includes(id)) || 'blue';
+let toastT;
+const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2000); };
+
+/* sheet / dialog */
+const layer = $('#sheet');
+const closeLayer = () => { layer.classList.remove('open'); setTimeout(() => { if (!layer.classList.contains('open')) layer.innerHTML = ''; }, 300); };
+const openSheet = (title, body) => {
+  layer.innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="handle"></div><div class="hd"><h3 class="serif">${esc(title)}</h3><button class="icon-btn" data-act="close" aria-label="닫기">${I.close}</button></div>${body}</div>`;
+  requestAnimationFrame(() => layer.classList.add('open'));
+};
+const confirmDialog = (title, msg, okLabel, onOk, danger = true) => {
+  layer.innerHTML = `<div class="scrim" data-act="close"></div><div class="dialog" role="alertdialog"><h3>${esc(title)}</h3><p>${msg}</p><div class="btns"><button class="btn ghost" data-act="close">취소</button><button class="btn ${danger ? 'danger' : ''}" id="dlgOk">${esc(okLabel)}</button></div></div>`;
+  requestAnimationFrame(() => layer.classList.add('open'));
+  $('#dlgOk').onclick = () => { closeLayer(); onOk(); };
+};
+layer.addEventListener('click', e => { const a = e.target.closest('[data-act="close"]'); if (a) closeLayer(); });
+
+/* theme */
+const applyTheme = () => {
+  document.documentElement.dataset.theme = S.theme;
+  document.querySelector('meta[name="theme-color"]').content = S.theme === 'dark' ? '#0E0E0F' : '#F5F6F8';
+};
+const tt = $('#themeToggle');
+tt.querySelector('[data-t="light"]').innerHTML = I.sun; tt.querySelector('[data-t="dark"]').innerHTML = I.moon;
+tt.onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); toast(S.theme === 'dark' ? '다크 모드로 바꿨어요' : '라이트 모드로 바꿨어요'); if (location.hash.startsWith('#/account')) render(); };
+
+/* ---------- shared UI ---------- */
+const tabbar = active => `<nav class="tabbar" aria-label="메뉴">${[['home','홈','#/home',I.home],['board','작업 보드','#/board/blue',I.grid],['fav','즐겨찾기','#/favorites',I.bookmark],['account','내 계정','#/account',I.user]].map(([k,l,h,ic]) => `<button class="${k===active?'on':''}" data-go="${h}" aria-label="${l}">${k==='fav'&&k===active?I.bookmarkF:ic}<span>${l}</span></button>`).join('')}</nav>`;
+const finalPill = (bid, id) => { const on = S.boards[bid].sel.includes(id); return `<button class="pill ${on?'on':''}" data-act="pick" data-b="${bid}" data-id="${id}" aria-pressed="${on}">${on?I.check:I.plus}최종 후보</button>`; };
+const bmBtn = id => { const on = S.favs.includes(id); return `<button class="bm" data-act="fav" data-id="${id}" aria-label="즐겨찾기" aria-pressed="${on}">${on?I.bookmarkF:I.bookmark}</button>`; };
+const statusTag = s => `<span class="tag ${STATUS[s][1]}">${STATUS[s][0]}</span>`;
+const empty = (icon, title, msg, btn) => `<div class="empty"><div class="ic">${icon}</div><b>${title}</b><p>${msg}</p>${btn||''}</div>`;
+
+/* ---------- actions ---------- */
+function togglePick(bid, id, silent) {
+  const b = S.boards[bid]; const i = b.sel.indexOf(id);
+  if (i >= 0) { b.sel.splice(i, 1); if (!silent) toast(`최종 후보에서 뺐어요 · ${b.sel.length} / ${MAX}장`); }
+  else { if (b.sel.length >= MAX) { toast('최종 후보는 최대 10장까지 고를 수 있어요'); return false; } b.sel.push(id); if (!silent) toast(`최종 후보에 추가했어요 · ${b.sel.length} / ${MAX}장`); }
+  save(); return true;
+}
+function toggleFav(id) { const i = S.favs.indexOf(id); if (i >= 0) { S.favs.splice(i, 1); toast('즐겨찾기에서 뺐어요'); } else { S.favs.push(id); toast('즐겨찾기에 저장했어요'); } save(); }
+
+/* ---------- screens ---------- */
+const R = {};
+
+R.splash = () => {
+  setTimeout(() => { if (location.hash === '#/splash' || location.hash === '') go(S.loggedIn ? '#/home' : '#/welcome'); }, 2600);
+  return `<section class="screen splash" style="background:var(--bg)">
+    <p class="eyebrow fade" style="letter-spacing:.3em;color:var(--text);position:absolute;top:62px;width:100%">SHOTBRIEF</p>
+    <div class="arch" ${bg('model')}></div>
+    <p class="eyebrow fade" style="margin-top:30px">Shot Reference Board</p>
+    <h1 class="serif fade" style="font-size:56px;margin-top:6px">샷브리프</h1>
+    <p class="sub fade2">촬영의 방향을, 한 장의 브리프로</p>
+    <div class="loadbar"><i></i></div><p class="meta fade2">연결을 확인하고 있어요</p></section>`;
+};
+
+const WEL = [
+  ['SHOT DIRECTION','촬영의 방향을<br>한곳에 모아요','레퍼런스를 모으고, 팀과 함께 고르고,<br>한 장의 브리프로 공유해요.','model'],
+  ['PICK TOGETHER','팀이 함께<br>최종 후보를 골라요','로그인 없이 검토 링크로 의견을 남기고,<br>최대 10장까지 최종 후보를 정해요.','jacket'],
+  ['ONE BRIEF','한 장의 브리프로<br>촬영팀에 전해요','사진마다 촬영 참고 요소를 적어<br>링크 하나로 공유해요.','flatlay'],
+];
+let welIdx = 0;
+R.welcome = () => { const w = WEL[welIdx]; return `<section class="screen welcome">
+  <div class="topbar" style="padding:0 20px"><b class="eyebrow" style="color:var(--text);letter-spacing:.3em">SHOTBRIEF</b><button class="text-btn" data-act="skip">건너뛰기</button></div>
+  <div class="arch" ${bg(w[3])} data-act="welNext"><div class="mini"><span ${bg('fabric')}></span><span ${bg('leather')}></span><span ${bg('buckle')}></span></div></div>
+  <div class="dots">${WEL.map((_,i) => `<i class="${i===welIdx?'on':''}"></i>`).join('')}</div>
+  <div class="pad"><p class="eyebrow">${w[0]}</p><h1 class="serif h1" style="margin:8px 0 12px">${w[1]}</h1><p class="sub" style="font-size:15px">${w[2]}</p></div>
+  <div class="pad" style="position:absolute;left:0;right:0;bottom:30px">
+    ${welIdx < 2 ? `<button class="btn block" data-act="welNext">다음 ${I.arrow}</button>` : `<button class="btn block" data-go="#/login">이메일로 시작하기</button>`}
+    <button class="text-btn" style="width:100%;color:var(--text)" data-go="#/login">이미 계정이 있어요</button></div></section>`; };
+
+R.login = () => `<section class="screen">
+  <div class="topbar"><button class="icon-btn" data-back="#/welcome" aria-label="뒤로">${I.back}</button></div>
+  <div class="strip"><div ${bg('model')}></div><div ${bg('leather')}></div><div ${bg('fabric')}></div></div>
+  <div class="pad" style="margin-top:24px"><p class="eyebrow">Login</p><h1 class="serif h1" style="margin:6px 0 8px">이메일로<br>시작하기</h1><p class="sub">비밀번호 없이, 메일로 받은 링크로 로그인해요.</p>
+  <form id="loginForm" novalidate style="margin-top:22px"><label class="label" for="email">이메일</label>
+    <input class="field" id="email" type="email" placeholder="name@studio.com" autocomplete="email" value="${esc(S.email||'')}" />
+    <p class="helper" id="emailHelp">회사 이메일을 쓰면 팀 보드를 바로 볼 수 있어요.</p>
+    <button class="btn block" style="margin-top:18px" type="submit">인증 링크 보내기 ${I.arrow}</button></form>
+  <div class="or">또는</div>
+  <button class="btn ghost block" data-act="google">${I.google} Google로 계속하기</button>
+  <p class="meta" style="text-align:center;margin-top:22px;font-size:12px">계속하면 <button class="link" style="font-size:12px" data-go="#/terms">이용약관 및 개인정보 처리방침</button>에 동의하게 돼요.</p></div></section>`;
+
+R['login-sent'] = () => `<section class="screen">
+  <div class="topbar"><button class="icon-btn" data-back="#/login" aria-label="뒤로">${I.back}</button></div>
+  <div class="pad" style="margin-top:20px"><div class="empty" style="margin:0 0 24px;border-style:solid"><div class="ic">${I.mail}</div><b>메일을 확인해 주세요</b><p><b style="display:inline;font-size:14px">${esc(S.email||'')}</b>로<br>로그인 링크를 보냈어요. 링크는 10분 동안 유효해요.</p></div>
+  <button class="btn block" data-act="verify">메일 속 링크 열기 (데모)</button>
+  <button class="btn ghost block" style="margin-top:10px" data-act="resend">메일 다시 보내기</button>
+  <button class="text-btn" style="width:100%" data-go="#/login">이메일 주소 변경하기</button></div></section>`;
+
+let homeFilter = 'all';
+R.home = () => {
+  const b = S.boards.blue;
+  const others = Object.entries(S.boards).filter(([k]) => k !== 'blue' && (homeFilter === 'all' || S.boards[k].status === homeFilter));
+  const counts = s => Object.values(S.boards).filter(x => s === 'all' || x.status === s).length;
+  const opinions = b.cands.reduce((n, id) => n + allComments(id).length, 0);
+  return `<section class="screen" style="padding-bottom:110px">
+  <div class="hero tall" ${bg(b.hero)}>
+    <div class="topbar overlay" style="padding:0 8px 0 20px"><b style="letter-spacing:.3em;font-size:13px">SHOTBRIEF</b><div style="display:flex">
+      <button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button>
+      <button class="icon-btn" data-go="#/notifications" aria-label="알림">${I.bell}${S.notifs?'<i class="dot"></i>':''}</button>
+      <button class="icon-btn" data-go="#/new" aria-label="새 보드">${I.plus}</button></div></div>
+    <div class="inner"><div class="row">${statusTag(b.status)} <span>${b.date} · D-${b.days}</span></div>
+      <h1 class="serif">${esc(b.title)}</h1><p class="meta">후보 ${b.cands.length}장 · 팀 의견 ${opinions}개 · 최종 ${b.sel.length}/${MAX}</p>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" style="height:46px" data-go="#/board/blue">보드 열기 ${I.arrow}</button></div></div></div>
+  <div class="section"><div class="section-head"><div><p class="eyebrow">All boards</p><h2 class="serif h2" style="margin-top:4px">다른 보드</h2></div><button class="text-btn" style="padding:0" data-go="#/categories">카테고리 ›</button></div>
+    <div class="chips" style="margin-bottom:14px">${[['all','전체'],['progress','진행'],['review','검토'],['done','발행'],['draft','초안']].map(([k,l]) => `<button class="chip ${homeFilter===k?'on':''}" data-act="homeFilter" data-f="${k}">${l} ${counts(k)}</button>`).join('')}</div>
+    ${others.length ? `<div class="carousel">${others.map(([k,x]) => `<button class="bcard" ${bg(x.hero)} data-go="#/board/${k}">${statusTag(x.status)}<span class="txt">${esc(x.title)}<small>후보 ${x.cands.length}장 · 최종 ${x.sel.length}</small></span></button>`).join('')}</div>`
+      : `<div class="empty" style="padding:26px"><p style="margin:0">위의 ‘${esc(b.title)}’ 말고 해당하는 보드가 없어요.</p></div>`}</div>
+  <div class="section"><div class="section-head"><div><p class="eyebrow">Today</p><h2 class="serif h2" style="margin-top:4px">오늘 할 일</h2></div></div>
+    <button class="todo" data-go="#/candidate/leather"><span class="n">${allComments('leather').length}</span><span><b>팀 의견에 답해 주세요</b><small>카라멜 가죽 가방 · 포토그래퍼</small></span></button>
+    <button class="todo" data-act="reviewLink" data-b="blue"><span class="n">${b.days}일</span><span><b>검토 링크가 곧 만료돼요</b><small>블루 룩 촬영 · 연장하거나 새로 만들 수 있어요</small></span></button>
+    <button class="todo" data-go="#/board/blue"><span class="n">${MAX - b.sel.length}</span><span><b>최종 후보를 ${MAX - b.sel.length}장 더 골라 주세요</b><small>블루 룩 촬영 · ${b.sel.length} / ${MAX}장 선택</small></span></button></div>
+  ${tabbar('home')}</section>`;
+};
+
+let boardTab = 'all', boardView = 'grid', boardSort = 'recent';
+R.board = (bid) => {
+  const b = S.boards[bid]; if (!b) return R.notfound();
+  let ids = b.cands.slice();
+  if (boardTab === 'sel') ids = ids.filter(i => b.sel.includes(i));
+  if (boardTab === 'fav') ids = ids.filter(i => S.favs.includes(i));
+  if (boardTab === 'cm') ids = ids.filter(i => allComments(i).length);
+  if (boardSort === 'comments') ids.sort((a, c) => allComments(c).length - allComments(a).length);
+  if (boardSort === 'name') ids.sort((a, c) => C[a].title.localeCompare(C[c].title, 'ko'));
+  const n = { all:b.cands.length, sel:b.sel.length, fav:b.cands.filter(i => S.favs.includes(i)).length, cm:b.cands.filter(i => allComments(i).length).length };
+  const opinions = b.cands.reduce((s, id) => s + allComments(id).length, 0);
+  const card = id => `<div class="card ${b.sel.includes(id)?'sel':''}" data-go="#/candidate/${id}?b=${bid}"><div class="ph" ${bg(C[id].img)}></div>${bmBtn(id)}<p class="t">${esc(C[id].title)}</p><div class="row">${finalPill(bid, id)}<span class="cm">${I.comment}${allComments(id).length}</span></div></div>`;
+  const row = id => `<div class="listrow" data-go="#/candidate/${id}?b=${bid}"><div class="ph" ${bg(C[id].img)}></div><div class="t">${esc(C[id].title)}<small>의견 ${allComments(id).length}</small></div>${finalPill(bid, id)}</div>`;
+  const emptyMsg = { all:['아직 후보가 없어요','Pinterest 핀 링크를 붙여 넣으면<br>사진과 정보를 자동으로 가져와요.', `<button class="btn" data-go="#/add/${bid}">+ 핀 링크 추가</button>`], sel:['아직 고른 최종 후보가 없어요','카드의 ‘+ 최종 후보’를 눌러<br>브리프에 넣을 사진을 골라 주세요.', ''], fav:['즐겨찾기한 후보가 없어요','북마크를 누르면 다시 볼 사진을<br>모아 둘 수 있어요.', ''], cm:['의견이 달린 후보가 없어요','검토 링크를 팀에 공유하면<br>로그인 없이 의견을 남길 수 있어요.', `<button class="btn" data-act="reviewLink" data-b="${bid}">검토 링크 만들기</button>`] }[boardTab];
+  return `<section class="screen" style="padding-bottom:130px">
+  <div class="hero" ${bg(b.hero)}>
+    <div class="topbar overlay" style="padding:0 4px"><button class="back-link" data-back="#/home">${I.back}보드 목록</button><div style="display:flex">
+      <button class="icon-btn" data-go="#/add/${bid}" aria-label="후보 추가">${I.plus}</button><button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button><button class="icon-btn" data-act="boardMore" data-b="${bid}" aria-label="더보기">${I.more}</button></div></div>
+    <div class="inner"><div class="row">${statusTag(b.status)} <span>${esc(b.date)}</span></div><h1 class="serif">${esc(b.title)}</h1><p class="meta">후보 ${b.cands.length}장 · 의견 ${opinions}개${b.days ? ` · 검토 링크 ${b.days}일 남음` : b.published ? ' · 공유본 발행됨' : ''}</p></div></div>
+  <div class="tabs" role="tablist">${[['all','전체'],['sel','최종 후보'],['fav','즐겨찾기'],['cm','의견']].map(([k,l]) => `<button role="tab" class="${boardTab===k?'on':''}" data-act="boardTab" data-t="${k}">${l} ${n[k]}</button>`).join('')}</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px 10px 14px">
+    <button class="text-btn" style="display:flex;gap:6px;align-items:center;padding:12px 6px" data-act="boardSort">${I.sort}${{recent:'최근 추가순',comments:'의견 많은 순',name:'이름순'}[boardSort]}</button>
+    <div style="display:flex"><button class="icon-btn" data-act="view" data-v="grid" aria-label="그리드 보기" style="${boardView==='grid'?'background:var(--surface2)':''}">${I.grid}</button><button class="icon-btn" data-act="view" data-v="list" aria-label="목록 보기" style="${boardView==='list'?'background:var(--surface2)':''}">${I.list}</button></div></div>
+  ${ids.length ? (boardView === 'grid' ? `<div class="grid">${ids.map(card).join('')}</div>` : ids.map(row).join('')) : empty(I.plus, emptyMsg[0], emptyMsg[1], emptyMsg[2])}
+  </section>
+  ${b.cands.length ? `<button class="ai-bubble" data-act="ai" data-b="${bid}"><b>✦</b> 브리에게 묻기</button>` : ''}
+  <div class="bar"><div class="count" style="flex:1"><small>최종 후보</small><b id="selCount">${b.sel.length} / ${MAX}장</b></div>
+    ${b.published ? `<button class="btn" data-go="#/share/${bid}">공유본 보기 ${I.arrow}</button>` : `<button class="btn" data-act="toEdit" data-b="${bid}" ${b.sel.length ? '' : 'disabled'}>최종안 만들기 ${I.arrow}</button>`}</div>`;
+};
+
+let galIdx = 0, galFor = '';
+R.candidate = (id, q) => {
+  const c = C[id]; if (!c) return R.notfound();
+  const bid = q.b && S.boards[q.b] ? q.b : boardOf(id); const b = S.boards[bid];
+  if (galFor !== id) { galIdx = 0; galFor = id; }
+  const gal = c.gallery || [c.img];
+  const pos = b.cands.indexOf(id); const nextId = b.cands[(pos + 1) % b.cands.length];
+  const on = b.sel.includes(id); const fav = S.favs.includes(id);
+  const cm = allComments(id); const mine = S.my[id] || [];
+  return `<section class="screen" style="padding-bottom:110px">
+  <div class="gallery" ${bg(gal[galIdx])}>
+    <div class="topbar overlay" style="padding:0 6px"><button class="icon-btn glass" data-back="#/board/${bid}" aria-label="뒤로">${I.back}</button><span class="title" style="font-size:14px">후보 ${pos+1} / ${b.cands.length}</span><button class="icon-btn glass" data-act="candShare" data-id="${id}" data-b="${bid}" aria-label="공유">${I.share}</button></div>
+    <button class="zoom" data-act="zoom" data-id="${id}">${I.zoom}확대</button><span class="counter">${galIdx+1} / ${gal.length}</span></div>
+  <div class="thumbs">${gal.map((g, i) => `<button class="${i===galIdx?'on':''}" ${bg(g)} data-act="gal" data-i="${i}" aria-label="사진 ${i+1}"></button>`).join('')}<span class="meta" style="margin-left:6px">${gal.length > 1 ? '전체 컷' : '대표 컷'}</span></div>
+  <div class="pad" style="margin-top:20px"><div style="display:flex;justify-content:space-between;gap:12px"><div><p class="eyebrow">Candidate ${String(pos+1).padStart(2,'0')}</p><h1 class="serif" style="font-size:28px;margin:4px 0 4px">${esc(c.title)}</h1>
+    <a class="link" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent(c.title)}" target="_blank" rel="noopener">원본 핀 보기 ${I.ext}</a></div>
+    <button class="heart ${fav?'on':''}" data-act="favDetail" data-id="${id}" aria-label="즐겨찾기" aria-pressed="${fav}">${fav?I.heartF:I.heart}</button></div>
+    <button class="select-btn ${on?'on':''}" style="margin-top:16px" data-act="pickDetail" data-id="${id}" data-b="${bid}">${on ? I.check + ' 최종 후보 선택됨' : '＋ 최종 후보로 선택'} <small>${b.sel.length} / ${MAX}</small></button>
+    <div style="margin-top:22px" class="seg" role="tablist">${['색감','질감','조명'].map((t, i) => `<button class="${i===anaTab?'on':''}" data-act="ana" data-i="${i}">${t}</button>`).join('')}</div>
+    <div class="panel">${anaTab === 0 ? `<div class="palette">${PAL[gal[galIdx]].map(h => `<div style="background:${h}"></div>`).join('')}</div><div class="palette" style="margin-top:2px">${PAL[gal[galIdx]].map(h => `<span>${h}</span>`).join('')}</div><p class="meta" style="margin-top:10px">${esc(c.tone)}</p>` : `<p style="font-size:15px;font-weight:500">${esc(anaTab === 1 ? c.texture : c.light)}</p><p class="meta" style="margin-top:6px">${anaTab === 1 ? '촬영 시 질감이 살아나는 거리: 30–50cm 근접' : '추천 장비: 소프트박스 1 + 반사판 1'}</p>`}</div>
+    <h2 class="serif" style="font-size:22px;margin-top:30px">팀 의견 ${cm.length}</h2>
+    <div id="comments">${cm.length ? C[id].comments.map(x => `<div class="comment"><span class="av">${x[0]}</span><div><b>${x[1]}</b><small>· ${x[2]}</small><p>${esc(x[3])}</p></div></div>`).join('') + mine.map(x => `<div class="comment me"><span class="av">나</span><div><b>김민지 (나)</b><small>· ${x.t}</small><p>${esc(x.x)}</p></div></div>`).join('') : `<p class="meta" style="padding:12px 0">아직 의견이 없어요. 첫 의견을 남겨 보세요.</p>`}</div></div>
+  <button class="next" data-go="#/candidate/${nextId}?b=${bid}"><span class="ph" ${bg(C[nextId].img)}></span><span style="flex:1"><small>NEXT · ${(pos+1) % b.cands.length + 1} / ${b.cands.length}</small><b>${esc(C[nextId].title)}</b></span>${I.chev}</button>
+  </section>
+  <form class="cbar" id="cform"><input id="cin" placeholder="의견을 남겨 주세요" maxlength="140" aria-label="의견" /><button class="send" id="csend" type="submit" disabled aria-label="의견 보내기">${I.arrowUp}</button></form>`;
+};
+let anaTab = 0;
+
+R.add = (bid) => `<section class="screen">
+  <div class="topbar"><button class="icon-btn" data-act="addClose" data-b="${bid}" aria-label="닫기">${I.close}</button><span class="title">후보 추가</span><span style="width:44px"></span></div>
+  <div class="pad"><h1 class="serif" style="font-size:24px;margin:8px 0 8px">핀 링크를 붙여 넣어 주세요</h1><p class="sub">한 줄에 링크 하나씩, 최대 10개까지 한 번에 추가할 수 있어요.</p>
+  <div style="display:flex;justify-content:space-between;margin:24px 0 8px"><label class="label" for="pins" style="margin:0">핀 링크</label><span class="meta" id="lineCount">0줄 / 10</span></div>
+  <textarea class="field" id="pins" placeholder="https://pin.it/..."></textarea>
+  <button class="text-btn" style="padding:10px 0" data-act="sample">예시 링크 넣기</button>
+  <div id="addResult"></div></div>
+  <div class="bar" style="padding-top:14px"><button class="btn block" id="addBtn" disabled>후보 추가하기</button></div></section>`;
+
+R.edit = (bid) => {
+  const b = S.boards[bid]; if (!b) return R.notfound();
+  return `<section class="screen" style="padding-bottom:130px">
+  <div class="topbar"><button class="back-link" data-back="#/board/${bid}">${I.back}작업 보드</button></div>
+  <div class="pad"><p class="eyebrow">Final edit</p><h1 class="serif h1" style="margin:4px 0 6px">최종안 편집</h1><p class="sub" style="margin-bottom:22px">최종 후보 ${b.sel.length} / ${MAX}장 · 이 순서대로 브리프에 들어가요</p></div>
+  ${b.sel.map((id, i) => `<div class="fcard" id="fc-${id}"><div class="top"><div class="ph" ${bg(C[id].img)}></div><div class="info"><p class="no">${String(i+1).padStart(2,'0')}</p><p class="ttl">${esc(C[id].title)}</p><p class="meta">${esc(C[id].light.split('·')[0])}</p></div>
+    <button class="round" data-act="move" data-b="${bid}" data-i="${i}" data-d="-1" ${i===0?'disabled':''} aria-label="위로">${I.up}</button><button class="round" data-act="move" data-b="${bid}" data-i="${i}" data-d="1" ${i===b.sel.length-1?'disabled':''} aria-label="아래로">${I.down}</button></div>
+    <label class="label" style="margin:14px 0 0;color:var(--sub)" for="n-${id}">촬영 참고 요소</label><input class="field note" id="n-${id}" data-id="${id}" value="${esc(S.notes[id]||'')}" placeholder="예: 가죽 광택이 살도록 사선 조명" /><p class="helper err" id="e-${id}" hidden>촬영 참고 요소를 입력해 주세요.</p></div>`).join('')}
+  <button class="dashed" data-go="#/board/${bid}">${I.plus} 작업 보드에서 최종 후보 더 고르기</button></section>
+  <div class="bar"><button class="btn ghost" style="flex:none;width:136px" data-act="preview" data-b="${bid}">${I.eye}미리보기</button><button class="btn" style="flex:1" data-act="publish" data-b="${bid}">${I.send}발행하기</button></div>`;
+};
+
+R.share = (bid, q) => {
+  const b = S.boards[bid]; if (!b) return R.notfound();
+  const preview = q.preview === '1', team = q.team === '1';
+  return `<section class="screen" style="padding-bottom:130px">
+  <div class="hero" style="height:350px" ${bg(b.hero)}>
+    <div class="topbar overlay" style="padding:0 6px">${team ? '<span></span>' : `<button class="icon-btn" data-back="${preview ? '#/edit/'+bid : '#/board/'+bid}" aria-label="뒤로">${I.back}</button>`}${team || preview ? '<span></span>' : `<button class="icon-btn" data-act="shareSheet" data-b="${bid}" aria-label="공유">${I.send}</button>`}</div>
+    <div class="inner"><p class="eyebrow" style="color:${S.theme==='dark'?'#D7FF3A':'#F4E6D9'}">${preview ? 'Preview · 발행 전 미리보기' : team ? 'Shot brief · 촬영팀 공유본' : 'Shot brief · ver ' + (b.ver||1)}</p><h1 class="serif" style="font-size:40px;margin:6px 0 12px">${esc(b.title)}</h1>
+      <div style="display:flex;gap:8px"><span class="chip-glass">${esc(b.date.split('·')[0])}</span><span class="chip-glass">이미지 ${b.sel.length}장</span></div></div></div>
+  <div style="height:24px"></div>
+  ${b.sel.map((id, i) => `<div class="shot"><div class="ph" ${bg(C[id].img)}><span class="no">${String(i+1).padStart(2,'0')}</span></div><h3>${esc(C[id].title)}</h3><p class="note">${esc(S.notes[id]||'참고 요소 없음')}</p><a class="link" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent(C[id].title)}" target="_blank" rel="noopener" style="margin-top:4px">원본 핀 열기 ${I.ext}</a></div>`).join('')}
+  </section>
+  <div class="bar">${preview ? `<button class="btn ghost" style="flex:none;width:130px" data-go="#/edit/${bid}">수정하기</button><button class="btn" style="flex:1" data-act="publish" data-b="${bid}">${I.send}발행하기</button>`
+    : team ? `<button class="btn block" data-go="#/welcome">샷브리프로 브리프 만들기</button>`
+    : `<button class="btn ghost" style="flex:none;width:150px" data-act="copyLink" data-b="${bid}">${I.copy}링크 복사</button><button class="btn" style="flex:1" data-go="#/board/${bid}">작업 보드로 ${I.arrow}</button>`}</div>`;
+};
+
+let favFilter = 'all';
+R.favorites = () => {
+  const ids = S.favs.filter(id => favFilter === 'all' || S.boards[favFilter].cands.includes(id));
+  return `<section class="screen" style="padding-bottom:110px">
+  <div class="pad" style="padding-top:64px"><p class="eyebrow">Favorites</p><h1 class="serif h1" style="margin:4px 0 6px">즐겨찾기</h1><p class="sub" style="margin-bottom:18px">다시 볼 사진 ${S.favs.length}장 · 공유본에는 최종 후보만 들어가요</p></div>
+  ${S.favs.length ? `<div class="chips" style="margin-bottom:18px"><button class="chip ${favFilter==='all'?'on':''}" data-act="favFilter" data-f="all">전체 ${S.favs.length}</button>${Object.entries(S.boards).map(([k,x]) => { const n = S.favs.filter(i => x.cands.includes(i)).length; return n ? `<button class="chip ${favFilter===k?'on':''}" data-act="favFilter" data-f="${k}">${esc(x.title)} ${n}</button>` : ''; }).join('')}</div>
+    <div class="grid">${ids.map(id => `<div class="card" data-go="#/candidate/${id}"><div class="ph" ${bg(C[id].img)}></div>${bmBtn(id)}<p class="t">${esc(C[id].title)}</p></div>`).join('')}</div>`
+  : empty(I.bookmark, '즐겨찾기가 비어 있어요', '작업 보드에서 북마크를 누르면<br>다시 볼 사진을 여기에 모아 둘 수 있어요.', `<button class="btn" data-go="#/board/blue">작업 보드로 가기</button>`)}
+  ${tabbar('fav')}</section>`;
+};
+
+R.account = () => {
+  const totalSel = Object.values(S.boards).reduce((n, b) => n + b.sel.length, 0);
+  return `<section class="screen" style="padding-bottom:110px">
+  <div class="pad" style="padding-top:64px"><p class="eyebrow">My account</p>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:14px"><div style="width:64px;height:64px;border-radius:32px;background:url('${IMG('model')}') center 15%/cover"></div><div><h1 class="serif" style="font-size:24px">김민지</h1><p class="meta">${esc(S.email || 'minji@studio.com')} · 포토 디렉터</p></div></div></div>
+  <div class="stats"><div><b>${Object.keys(S.boards).length}</b><small>촬영 보드</small></div><div><b>${totalSel}</b><small>최종 후보</small></div><div><b>${Object.values(S.boards).filter(b => b.published).length}</b><small>공유한 브리프</small></div></div>
+  <div class="menu">
+    <div>${S.theme==='dark'?I.moon:I.sun}<span class="grow">화면 테마</span><span class="seg"><button class="${S.theme==='light'?'on':''}" data-act="setTheme" data-t="light">라이트</button><button class="${S.theme==='dark'?'on':''}" data-act="setTheme" data-t="dark">다크</button></span></div>
+    <button data-go="#/settings/notify">${I.bell}<span class="grow">알림 설정</span>${I.chev}</button>
+    <button data-act="team">${I.team}<span class="grow">팀 관리</span><span class="val">3명</span>${I.chev}</button>
+    <button data-act="links">${I.link}<span class="grow">공유 링크 관리</span><span class="val">${Object.values(S.boards).filter(b => b.published).length}개</span>${I.chev}</button>
+    <button data-go="#/help">${I.help}<span class="grow">도움말</span>${I.chev}</button>
+    <button data-go="#/terms">${I.copy}<span class="grow">이용약관 · 개인정보 처리방침</span>${I.chev}</button></div>
+  <button class="text-btn" style="width:100%;color:var(--danger);margin-top:14px" data-act="logout">로그아웃</button>
+  <p class="meta" style="text-align:center;font-size:12px;opacity:.7">ShotBrief 1.0.0 · <button class="link" style="font-size:12px;min-height:0" data-act="reset">데모 데이터 초기화</button></p>
+  ${tabbar('account')}</section>`;
+};
+
+R.search = () => `<section class="screen">
+  <div class="topbar" style="gap:6px;padding-right:20px"><button class="icon-btn" data-back="#/home" aria-label="뒤로">${I.back}</button><input class="field" id="q" placeholder="촬영 보드, 후보 이름 검색" style="height:44px;border-radius:22px" autocomplete="off" /></div>
+  <div id="results" style="padding-top:12px"></div></section>`;
+const searchResults = q => {
+  q = q.trim();
+  const bs = Object.entries(S.boards).filter(([, b]) => !q || b.title.includes(q));
+  const cs = Object.keys(C).filter(id => !q || C[id].title.includes(q) || C[id].tags.some(t => t.includes(q)));
+  if (!bs.length && !cs.length) return empty(I.search, `‘${esc(q)}’ 검색 결과가 없어요`, '다른 단어로 검색하거나<br>카테고리에서 찾아보세요.', `<button class="btn" data-go="#/categories">카테고리 보기</button>`);
+  return `${bs.length ? `<p class="label pad">${q ? '촬영 보드' : '모든 보드'}</p>${bs.map(([k, b]) => `<div class="listrow" data-go="#/board/${k}"><div class="ph" ${bg(b.hero)}></div><div class="t">${esc(b.title)}<small>${STATUS[b.status][0]} · 후보 ${b.cands.length}장</small></div>${I.chev}</div>`).join('')}` : ''}
+    ${cs.length ? `<p class="label pad" style="margin-top:16px">${q ? '후보' : '최근 본 후보'}</p>${cs.slice(0, q ? 20 : 4).map(id => `<div class="listrow" data-go="#/candidate/${id}"><div class="ph" ${bg(C[id].img)}></div><div class="t">${esc(C[id].title)}<small>${esc(S.boards[boardOf(id)].title)} · 의견 ${allComments(id).length}</small></div>${I.chev}</div>`).join('')}` : ''}`;
+};
+
+R.notifications = () => `<section class="screen">
+  <div class="topbar" style="justify-content:space-between"><button class="icon-btn" data-back="#/home" aria-label="뒤로">${I.back}</button>${S.notifs ? '<button class="text-btn" data-act="clearNotifs">모두 읽음</button>' : ''}</div>
+  <div class="pad"><h1 class="serif h1" style="margin-bottom:18px">알림</h1></div>
+  ${S.notifs ? `<p class="label pad">오늘</p>
+    <div class="listrow" data-go="#/candidate/fabric?b=blue"><span class="av">포</span><div class="t">포토그래퍼가 의견을 남겼어요<small>블루 원단 질감 · 10분 전</small></div>${I.chev}</div>
+    <div class="listrow" data-act="reviewLink" data-b="blue"><span class="av">⏱</span><div class="t">검토 링크가 6일 후 만료돼요<small>블루 룩 촬영 · 1시간 전</small></div>${I.chev}</div>
+    <p class="label pad" style="margin-top:16px">이전</p>
+    <div class="listrow" data-go="#/share/winter"><span class="av">✓</span><div class="t">버전 2를 발행했어요<small>윈터 데님 룩북 · 11월 8일</small></div>${I.chev}</div>`
+  : empty(I.bell, '새 알림이 없어요', '팀 의견이나 검토 링크 소식이 오면<br>여기에서 알려 드릴게요.', `<button class="btn ghost" data-go="#/settings/notify">알림 설정</button>`)}</section>`;
+
+R['settings/notify'] = () => `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/account" aria-label="뒤로">${I.back}</button></div>
+  <div class="pad"><h1 class="serif h1">알림 설정</h1></div>
+  <div class="menu">${[['comment','팀 의견','후보에 새 의견이 달리면'],['review','검토 링크 만료','만료 하루 전에'],['publish','브리프 발행','팀원이 공유본을 발행하면']].map(([k,t,d]) => `<button data-act="notifPref" data-k="${k}" role="switch" aria-checked="${S.notifPrefs[k]}"><span class="grow">${t}<small style="display:block;color:var(--sub);font-size:12px;font-weight:400">${d}</small></span><span class="switch ${S.notifPrefs[k]?'on':''}"></span></button>`).join('')}</div></section>`;
+
+R.help = () => `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/account" aria-label="뒤로">${I.back}</button></div>
+  <div class="pad"><h1 class="serif h1" style="margin-bottom:18px">도움말</h1>
+  ${[['최종 후보와 즐겨찾기는 어떻게 다른가요?','즐겨찾기는 다시 볼 사진을 모아 두는 기능이에요. 공유본에는 최종 후보로 선택한 사진만 들어가요.'],['최종 후보는 몇 장까지 고를 수 있나요?','한 보드에서 최대 10장까지 고를 수 있어요. 순서는 최종안 편집에서 바꿀 수 있어요.'],['팀원도 로그인해야 하나요?','검토 링크를 받은 팀원은 로그인 없이 후보를 보고 의견을 남길 수 있어요.'],['발행하면 수정할 수 없나요?','발행 후에도 작업 보드에서 수정하고 다시 발행하면 새 버전이 만들어져요.']].map(([q,a]) => `<details class="panel" style="margin-bottom:10px"><summary style="font-weight:700;cursor:pointer">${q}</summary><p class="sub" style="margin-top:10px">${a}</p></details>`).join('')}</div></section>`;
+
+R.terms = () => `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/account" aria-label="뒤로">${I.back}</button></div>
+  <div class="pad"><h1 class="serif h1" style="margin-bottom:18px">이용약관 · 개인정보</h1><div class="panel"><p class="sub">샷브리프는 촬영 레퍼런스를 정리하기 위한 서비스예요. 업로드한 핀 링크와 의견은 같은 보드의 팀원에게만 보여요. 이메일은 로그인 링크를 보내는 데만 사용해요.</p><p class="meta" style="margin-top:12px">이 화면은 UI/UX 기말평가용 데모예요.</p></div></div></section>`;
+
+R.categories = () => `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/home" aria-label="뒤로">${I.back}</button></div>
+  <div class="pad"><p class="eyebrow">Category</p><h1 class="serif h1" style="margin:4px 0 6px">카테고리</h1><p class="sub" style="margin-bottom:22px">촬영 요소별로 레퍼런스를 모아 볼 수 있어요.</p></div>
+  <div class="cats">${CATS.map(k => `<button class="cat" data-go="#/category/${encodeURIComponent(k)}"><div class="ph" ${bg(CAT_IMG[k])}></div>${k}</button>`).join('')}</div></section>`;
+R.category = (k) => { k = decodeURIComponent(k); const ids = Object.keys(C).filter(id => C[id].tags.includes(k));
+  return `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/categories" aria-label="뒤로">${I.back}</button></div>
+  <div class="pad"><p class="eyebrow">Category</p><h1 class="serif h1" style="margin:4px 0 6px">${esc(k)}</h1><p class="sub" style="margin-bottom:18px">‘${esc(k)}’ 참고 사진 ${ids.length}장</p></div>
+  <div class="chips" style="margin-bottom:18px">${CATS.map(c => `<button class="chip ${c===k?'on':''}" data-go="#/category/${encodeURIComponent(c)}">${c}</button>`).join('')}</div>
+  <div class="grid" style="padding-bottom:40px">${ids.map(id => `<div class="card" data-go="#/candidate/${id}"><div class="ph" ${bg(C[id].img)}></div>${bmBtn(id)}<p class="t">${esc(C[id].title)}</p></div>`).join('')}</div></section>`; };
+
+R.new = () => `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/home" aria-label="닫기">${I.close}</button><span class="title">새 촬영 보드</span><span style="width:44px"></span></div>
+  <form class="pad" id="newForm" novalidate><p class="sub" style="margin:10px 0 24px">촬영 이름만 정하면 바로 시작할 수 있어요.</p>
+  <label class="label" for="bname">촬영 이름</label><input class="field" id="bname" maxlength="20" placeholder="예: 봄 니트 룩북" /><p class="helper" id="bhelp">0 / 20</p>
+  <label class="label" for="bdate" style="margin-top:18px">촬영일 <span class="meta">(선택)</span></label><input class="field" id="bdate" type="date" />
+  <label class="label" style="margin-top:18px">팀원 <span class="meta">(선택)</span></label><input class="field" id="bteam" type="email" placeholder="팀원 이메일 · 나중에 초대해도 돼요" />
+  <button class="btn block" style="margin-top:28px" type="submit">보드 만들기</button></form></section>`;
+
+R.notfound = () => `<section class="screen"><div class="topbar"><button class="icon-btn" data-go="#/home" aria-label="홈">${I.back}</button></div>${empty(I.search,'페이지를 찾을 수 없어요','링크가 바뀌었거나 삭제된 보드예요.',`<button class="btn" data-go="#/home">홈으로</button>`)}</section>`;
+
+/* ---------- router ---------- */
+function parse() {
+  const h = location.hash.replace(/^#\/?/, '') || 'splash';
+  const [path, qs] = h.split('?'); const q = Object.fromEntries(new URLSearchParams(qs || ''));
+  const parts = path.split('/');
+  if (R[path]) return [R[path], [q], path];
+  const fn = R[parts[0]]; return fn ? [fn, [parts[1], q], parts[0]] : [R.notfound, [], 'notfound'];
+}
+let lastRoute = '';
+function render() {
+  const [fn, args, name] = parse();
+  const authFree = ['splash','welcome','login','login-sent','terms'];
+  if (!S.loggedIn && !authFree.includes(name)) { go('#/welcome'); return; }
+  const prevScroll = name === lastRoute ? (app.querySelector('.screen')||{}).scrollTop : 0;
+  app.innerHTML = fn(...args);
+  const sc = app.querySelector('.screen'); if (sc && prevScroll) { sc.style.animation = 'none'; sc.scrollTop = prevScroll; }
+  lastRoute = name;
+  tt.classList.toggle('hidden', name === 'splash');
+  after(name, args);
+}
+window.addEventListener('hashchange', () => { sessionStorage.setItem('sb-nav', '1'); closeLayer(); render(); });
+
+/* ---------- per-screen wiring ---------- */
+function after(name, args) {
+  if (name === 'login') {
+    $('#loginForm').onsubmit = e => { e.preventDefault(); const v = $('#email').value.trim(); const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      $('#email').classList.toggle('err', !ok); const h = $('#emailHelp'); h.classList.toggle('err', !ok); h.textContent = ok ? '회사 이메일을 쓰면 팀 보드를 바로 볼 수 있어요.' : (v ? '이메일 형식을 확인해 주세요. 예: name@studio.com' : '이메일을 입력해 주세요.');
+      if (ok) { S.email = v; save(); go('#/login-sent'); } };
+  }
+  if (name === 'candidate') {
+    const id = args[0]; const inp = $('#cin'), btn = $('#csend');
+    inp.oninput = () => { btn.disabled = !inp.value.trim(); };
+    $('#cform').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; (S.my[id] = S.my[id] || []).push({ x: v, t: '방금' }); save(); toast('의견을 남겼어요'); render(); setTimeout(() => { const c = $('#comments'); if (c) c.lastElementChild.scrollIntoView({ behavior:'smooth', block:'center' }); }, 50); };
+  }
+  if (name === 'search') { const q = $('#q'); $('#results').innerHTML = searchResults(''); q.oninput = () => { $('#results').innerHTML = searchResults(q.value); }; setTimeout(() => q.focus(), 300); }
+  if (name === 'add') {
+    const bid = args[0]; const ta = $('#pins'), btn = $('#addBtn');
+    const upd = () => { const n = ta.value.split('\n').filter(l => l.trim()).length; $('#lineCount').textContent = `${n}줄 / 10`; btn.disabled = !n || n > 10; };
+    ta.oninput = upd;
+    btn.onclick = () => {
+      const lines = ta.value.split('\n').map(l => l.trim()).filter(Boolean);
+      const good = lines.filter(l => /^https?:\/\/(pin\.it|(www\.)?pinterest\.[a-z.]+)\//i.test(l)); const bad = lines.length - good.length;
+      btn.disabled = true; btn.textContent = '가져오는 중…';
+      $('#addResult').innerHTML = `<div class="panel" style="display:flex;gap:12px;align-items:center"><div class="skel" style="width:52px;height:52px"></div><div style="flex:1"><div class="skel" style="height:12px;width:70%"></div><div class="skel" style="height:10px;width:45%;margin-top:8px"></div></div></div>`;
+      setTimeout(() => {
+        const b = S.boards[bid]; const pool = Object.keys(C).filter(id => !b.cands.includes(id) && !C[id].extra); const added = pool.slice(0, good.length);
+        const srcs = ['window','studio','jacket','flatlay','strap','denimshirt','diffuse','watch'];
+        while (added.length < good.length) { S.extra = S.extra || {}; const n = Object.keys(S.extra).length + 1; const src = srcs[(n - 1) % srcs.length]; const nid = 'pin' + Date.now().toString(36) + n; S.extra[nid] = { src, title: '새 핀 레퍼런스 ' + n }; addExtra(nid); added.push(nid); }
+        b.cands.push(...added); save();
+        $('#addResult').innerHTML = (added.length ? `<div class="panel" style="border-color:var(--success)"><b style="color:var(--success)">✓ ${added.length}개를 추가했어요.</b><p class="meta">작업 보드에서 바로 볼 수 있어요.</p></div>` : '')
+          + (bad ? `<div class="panel" style="border-color:var(--danger);background:var(--danger-bg)"><b style="color:var(--danger)">${bad}개 링크를 추가하지 못했어요</b><p class="meta" style="margin-top:4px">핀 링크 형식이 아니에요. pin.it 또는 pinterest.com 링크인지 확인해 주세요.</p></div>` : '');
+        ta.value = lines.filter(l => !good.includes(l)).join('\n'); upd(); btn.textContent = '후보 추가하기';
+        if (added.length && !bad) setTimeout(() => go('#/board/' + bid), 900);
+      }, 1100);
+    };
+  }
+  if (name === 'edit') { app.querySelectorAll('.note').forEach(n => n.oninput = () => { S.notes[n.dataset.id] = n.value; save(); n.classList.remove('err'); $('#e-' + n.dataset.id).hidden = true; }); }
+  if (name === 'new') {
+    const nm = $('#bname'); nm.oninput = () => { $('#bhelp').textContent = `${nm.value.length} / 20`; nm.classList.remove('err'); $('#bhelp').classList.remove('err'); };
+    $('#newForm').onsubmit = e => { e.preventDefault(); const v = nm.value.trim(); if (!v) { nm.classList.add('err'); const h = $('#bhelp'); h.classList.add('err'); h.textContent = '촬영 이름을 입력해 주세요.'; return; }
+      const id = 'b' + Date.now().toString(36); const d = $('#bdate').value;
+      S.boards[id] = { title: v, status:'draft', date: (d ? `${+d.slice(5,7)}월 ${+d.slice(8,10)}일 촬영` : '촬영일 미정') + ' · 나 혼자', hero:'board-studio', cands:[], sel:[] }; save(); toast('새 보드를 만들었어요'); go('#/board/' + id); };
+  }
+}
+
+/* ---------- global click handling ---------- */
+app.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]');
+  if (act) { e.stopPropagation(); e.preventDefault(); handle(act.dataset.act, act.dataset, act); return; }
+  const bk = e.target.closest('[data-back]'); if (bk) { back(bk.dataset.back); return; }
+  const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go);
+});
+layer.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { closeLayer(); go(g.dataset.go); return; } const a = e.target.closest('[data-act]:not([data-act="close"])'); if (a) handle(a.dataset.act, a.dataset, a); });
+
+function handle(a, d, el) {
+  const bid = d.b;
+  switch (a) {
+    case 'skip': S.loggedIn = true; save(); go('#/home'); break;
+    case 'welNext': if (welIdx < 2) { welIdx++; render(); } else go('#/login'); break;
+    case 'google': openSheet('Google 계정 선택', `<p class="sub" style="margin-bottom:10px">사용할 계정을 선택해 주세요.</p><button class="opt" data-act="googlePick">김민지 · minji@studio.com ${I.chev}</button><button class="opt" data-act="googlePick">다른 계정 사용 ${I.chev}</button>`); break;
+    case 'googlePick': closeLayer(); S.loggedIn = true; S.email = S.email || 'minji@studio.com'; save(); go('#/home'); toast('로그인했어요'); break;
+    case 'verify': S.loggedIn = true; save(); go('#/home'); toast('로그인했어요'); break;
+    case 'resend': toast('로그인 메일을 다시 보냈어요'); break;
+    case 'homeFilter': homeFilter = d.f; render(); break;
+    case 'boardTab': boardTab = d.t; render(); break;
+    case 'view': boardView = d.v; render(); break;
+    case 'boardSort': openSheet('정렬', [['recent','최근 추가순'],['comments','의견 많은 순'],['name','이름순']].map(([k,l]) => `<button class="opt" data-act="setSort" data-s="${k}">${l}${boardSort===k?`<span class="check">${I.check.replace('<svg','<svg width="20" height="20"')}</span>`:''}</button>`).join('')); break;
+    case 'setSort': boardSort = d.s; closeLayer(); render(); break;
+    case 'pick': { if (togglePick(bid, d.id)) { render(); const c = $('#selCount'); if (c) c.classList.add('bump'); } break; }
+    case 'fav': toggleFav(d.id); render(); break;
+    case 'favDetail': toggleFav(d.id); render(); break;
+    case 'pickDetail': if (togglePick(bid, d.id)) render(); break;
+    case 'gal': galIdx = +d.i; render(); break;
+    case 'ana': anaTab = +d.i; render(); break;
+    case 'zoom': { const c = C[d.id]; const gal = c.gallery || [c.img];
+      layer.innerHTML = `<div class="zoomview"><div class="zt"><span>${galIdx+1} / ${gal.length} · ${esc(c.title)}</span><button class="icon-btn" style="color:#fff" data-act="close" aria-label="닫기">${I.close}</button></div><div class="zimg" id="zimg" style="background-image:url('${IMG(gal[galIdx])}')"></div><p class="hint">탭해서 확대 · 다시 탭하면 원래 크기</p></div>`;
+      requestAnimationFrame(() => layer.classList.add('open')); $('#zimg').onclick = ev => ev.currentTarget.classList.toggle('big'); break; }
+    case 'candShare': openSheet('후보 공유', `<p class="sub" style="margin-bottom:6px">이 후보를 팀에 바로 보여 줄 수 있어요.</p><button class="opt" data-act="copyCand">후보 링크 복사 ${I.copy.replace('<svg','<svg width="20" height="20"')}</button><a class="opt" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent(C[d.id].title)}" target="_blank" rel="noopener">원본 핀 열기 ${I.ext}</a><button class="opt danger" data-act="delCand" data-id="${d.id}" data-b="${bid}">이 후보 삭제 ${I.trash.replace('<svg','<svg width="20" height="20"')}</button>`); break;
+    case 'copyCand': closeLayer(); copy(location.href); toast('후보 링크를 복사했어요'); break;
+    case 'delCand': confirmDialog('이 후보를 삭제할까요?', `${esc(C[d.id].title)}이(가) 보드에서 빠지고,<br>최종 후보 목록에서도 사라져요.`, '삭제', () => { const b = S.boards[bid]; b.cands = b.cands.filter(x => x !== d.id); b.sel = b.sel.filter(x => x !== d.id); save(); toast('후보를 삭제했어요'); go('#/board/' + bid); }); break;
+    case 'boardMore': { const b = S.boards[bid]; openSheet(b.title, `<button class="opt" data-act="reviewLink" data-b="${bid}">검토 링크 관리 ${I.chev}</button>${b.published ? `<button class="opt" data-go="#/share/${bid}">공유본 보기 ${I.chev}</button>` : ''}<button class="opt" data-act="toEdit" data-b="${bid}">최종안 편집 ${I.chev}</button><button class="opt" data-go="#/home">보드 목록으로 ${I.chev}</button><button class="opt danger" data-act="delBoard" data-b="${bid}">보드 삭제 ${I.trash.replace('<svg','<svg width="20" height="20"')}</button>`); break; }
+    case 'delBoard': confirmDialog('이 보드를 삭제할까요?', `후보 ${S.boards[bid].cands.length}장과 팀 의견이 함께 삭제되고,<br>공유한 링크도 더 이상 열리지 않아요.`, '삭제', () => { if (bid === 'blue') { toast('데모 보드는 삭제할 수 없어요 · 다른 보드로 해 보세요'); return; } delete S.boards[bid]; save(); toast('보드를 삭제했어요'); go('#/home'); }); break;
+    case 'reviewLink': { const b = S.boards[bid]; const open = !b.linkClosed;
+      openSheet('검토 링크', open ? `<p class="sub">로그인 없이 후보를 보고 의견을 남길 수 있어요.</p><div class="panel" style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">shotbrief.app/r/${bid}-7f3k</span><button class="pill on" data-act="copyReview">복사</button></div><p class="meta" style="margin:10px 0 4px">만료까지 ${b.days || 7}일 · 의견 ${b.cands.reduce((n,i)=>n+allComments(i).length,0)}개</p><button class="opt" data-act="extend" data-b="${bid}">7일 연장하기 ${I.chev}</button><button class="opt" data-act="teamView" data-b="${bid}">검토자 화면 미리 보기 ${I.chev}</button><button class="opt danger" data-act="closeLink" data-b="${bid}">링크 종료</button>`
+        : `<p class="sub">검토 링크를 종료했어요. 기존 링크로는 더 이상 볼 수 없어요.</p><button class="btn block" style="margin-top:16px" data-act="newLink" data-b="${bid}">새 검토 링크 만들기</button>`); break; }
+    case 'copyReview': copy('https://shotbrief.app/r/' + (bid||'blue') + '-7f3k'); toast('검토 링크를 복사했어요'); break;
+    case 'extend': S.boards[bid].days = (S.boards[bid].days || 0) + 7; save(); closeLayer(); toast(`검토 링크를 7일 연장했어요`); render(); break;
+    case 'closeLink': confirmDialog('검토 링크를 종료할까요?', '종료하면 팀원이 더 이상 이 링크로<br>후보를 보거나 의견을 남길 수 없어요.', '링크 종료', () => { S.boards[bid].linkClosed = true; S.boards[bid].days = 0; save(); toast('검토 링크를 종료했어요'); render(); }); break;
+    case 'newLink': S.boards[bid].linkClosed = false; S.boards[bid].days = 7; save(); closeLayer(); toast('새 검토 링크를 만들었어요'); render(); break;
+    case 'teamView': closeLayer(); go(`#/share/${bid}?team=1`); break;
+    case 'toEdit': { const b = S.boards[bid]; if (!b.sel.length) { closeLayer(); toast('최종 후보를 1장 이상 골라 주세요'); return; } closeLayer(); go('#/edit/' + bid); break; }
+    case 'move': { const b = S.boards[bid]; const i = +d.i, j = i + +d.d; if (j < 0 || j >= b.sel.length) return; [b.sel[i], b.sel[j]] = [b.sel[j], b.sel[i]]; save(); render(); toast('순서를 바꿨어요'); break; }
+    case 'preview': go(`#/share/${bid}?preview=1`); break;
+    case 'publish': { const b = S.boards[bid]; const miss = b.sel.filter(id => !(S.notes[id] || '').trim());
+      if (miss.length) { if (!location.hash.startsWith('#/edit')) { go('#/edit/' + bid); setTimeout(() => handle('publish', d), 350); return; }
+        miss.forEach(id => { $('#n-' + id).classList.add('err'); $('#e-' + id).hidden = false; }); $('#fc-' + miss[0]).scrollIntoView({ behavior:'smooth', block:'center' }); toast(`참고 요소가 빠진 후보가 ${miss.length}장 있어요`); return; }
+      b.published = true; b.status = 'done'; b.ver = (b.ver || 0) + 1; save(); go('#/share/' + bid); setTimeout(() => toast(`버전 ${b.ver}을 발행했어요`), 300); break; }
+    case 'shareSheet': openSheet('결과 링크 공유', `<p class="sub">촬영팀은 로그인 없이 브리프를 볼 수 있어요.</p><button class="opt" data-act="copyLink" data-b="${bid}">링크 복사 ${I.copy.replace('<svg','<svg width="20" height="20"')}</button><button class="opt" data-act="teamView" data-b="${bid}">촬영팀 화면으로 보기 ${I.chev}</button>`); break;
+    case 'copyLink': closeLayer(); copy(location.origin + location.pathname + `#/share/${bid}?team=1`); toast('결과 링크를 복사했어요'); break;
+    case 'ai': { const b = S.boards[bid]; const rec = b.cands.filter(i => !b.sel.includes(i)).sort((x, y) => allComments(y).length - allComments(x).length).slice(0, 3);
+      openSheet('✦ 브리', `<div class="msg">안녕하세요, 브리예요. ‘${esc(b.title)}’ 보드를 도와드릴게요.</div><button class="opt" data-act="aiRec" data-b="${bid}">✦ 최종 후보 추천해 줘 ${I.chev}</button><button class="opt" data-act="aiNotes" data-b="${bid}">✦ 촬영 참고 요소 자동 작성 ${I.chev}</button><div id="aiOut"></div>`); el._rec = rec; break; }
+    case 'aiRec': { const b = S.boards[bid]; const rec = b.cands.filter(i => !b.sel.includes(i)).sort((x, y) => allComments(y).length - allComments(x).length).slice(0, Math.min(3, MAX - b.sel.length)); const out = $('#aiOut');
+      out.innerHTML = `<div class="msg me">최종 후보 추천해 줘</div><div class="msg typing"><span></span><span></span><span></span></div>`;
+      setTimeout(() => { out.innerHTML = `<div class="msg me">최종 후보 추천해 줘</div>` + (rec.length ? `<div class="msg">팀 의견과 색감 조화를 보면 이 ${rec.length}장을 추천해요.<br>${rec.map(i => `· <b>${esc(C[i].title)}</b>`).join('<br>')}</div><button class="btn block" data-act="aiApply" data-b="${bid}" data-ids="${rec.join(',')}">추천대로 ${rec.length}장 선택하기</button>` : `<div class="msg">이미 고를 수 있는 후보를 모두 골랐어요.</div>`); }, 1200); break; }
+    case 'aiApply': { d.ids.split(',').forEach(i => togglePick(bid, i, true)); closeLayer(); boardTab = 'sel'; render(); toast(`최종 후보 ${S.boards[bid].sel.length} / ${MAX}장`); break; }
+    case 'aiNotes': { const b = S.boards[bid]; if (!b.sel.length) { $('#aiOut').innerHTML = `<div class="msg">먼저 최종 후보를 골라 주세요.</div>`; return; } b.sel.forEach(i => { if (!(S.notes[i]||'').trim()) S.notes[i] = C[i].light.split('·')[0].trim() + '으로 ' + C[i].texture.split('·')[0].trim() + ' 강조'; }); save(); closeLayer(); go('#/edit/' + bid); setTimeout(() => toast('브리가 참고 요소를 채웠어요'), 300); break; }
+    case 'addClose': { const ta = $('#pins'); if (ta && ta.value.trim()) confirmDialog('입력을 그만둘까요?', '붙여 넣은 링크는 저장되지 않아요.', '나가기', () => back('#/board/' + bid), false); else back('#/board/' + bid); break; }
+    case 'sample': { const ta = $('#pins'); ta.value = 'https://pin.it/blue-shirt\nhttps://pin.it/caramel-bag\npinterest 링크 아님'; ta.dispatchEvent(new Event('input')); break; }
+    case 'favFilter': favFilter = d.f; render(); break;
+    case 'setTheme': S.theme = d.t; save(); applyTheme(); render(); break;
+    case 'notifPref': S.notifPrefs[d.k] = !S.notifPrefs[d.k]; save(); render(); toast('알림 설정을 저장했어요'); break;
+    case 'clearNotifs': S.notifs = false; save(); render(); break;
+    case 'team': openSheet('팀 관리', `${[['포','포토그래퍼','park@studio.com'],['스','스타일리스트','lee@studio.com'],['나','김민지 (나)','minji@studio.com']].map(([a,n,m]) => `<div class="comment"><span class="av">${a}</span><div><b>${n}</b><p class="meta">${m}</p></div></div>`).join('')}<form id="invite" style="display:flex;gap:8px;margin-top:12px"><input class="field" style="height:48px" type="email" id="invEmail" placeholder="팀원 이메일" /><button class="btn" style="height:48px">초대</button></form>`);
+      setTimeout(() => { const f = $('#invite'); if (f) f.onsubmit = ev => { ev.preventDefault(); const v = $('#invEmail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('#invEmail').classList.add('err'); return; } closeLayer(); toast(`${v}에게 초대를 보냈어요`); }; }, 50); break;
+    case 'links': openSheet('공유 링크 관리', Object.entries(S.boards).map(([k, b]) => `<button class="opt" data-act="reviewLink" data-b="${k}">${esc(b.title)}<span class="meta">${b.published ? '결과 링크 · ' : ''}${b.linkClosed ? '검토 종료' : '검토 ' + (b.days || 7) + '일'}</span></button>`).join('')); break;
+    case 'logout': confirmDialog('로그아웃할까요?', '다시 로그인하면 보드와 즐겨찾기를<br>그대로 볼 수 있어요.', '로그아웃', () => { S.loggedIn = false; save(); welIdx = 0; go('#/welcome'); }); break;
+    case 'reset': confirmDialog('데모 데이터를 초기화할까요?', '보드, 최종 후보, 의견, 즐겨찾기가<br>처음 상태로 돌아가요.', '초기화', () => { const t = S.theme; S = fresh(); S.theme = t; S.loggedIn = true; save(); toast('처음 상태로 돌렸어요'); go('#/home'); }); break;
+  }
+}
+function copy(text) { try { navigator.clipboard.writeText(text); } catch (e) {} }
+
+/* ---------- boot ---------- */
+applyTheme();
+if (!location.hash) location.replace('#/splash');
+render();
+})();
