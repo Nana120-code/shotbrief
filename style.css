@@ -382,3 +382,22 @@ a.opt { text-decoration: none; color: var(--text); }
 .qr p { font-size: 14px; font-weight: 700; line-height: 1.5; opacity: 1 !important; }
 .qr small { font-weight: 400; opacity: .6; font-size: 12px; }
 @media (min-width: 900px) and (max-height: 820px) { .side-note .hint { display: none; } .demo a { padding-top: 6px; padding-bottom: 6px; } }
+.tour-card { display: flex; align-items: center; gap: 12px; margin: 26px 20px 0; padding: 10px 6px 10px 12px; border-radius: 20px; background: var(--surface); border: 1px solid var(--accent); cursor: pointer; }
+.tour-card img { width: 46px; height: 46px; object-fit: contain; flex: none; }
+.tour-card div { flex: 1; } .tour-card b { display: block; font-size: 15px; } .tour-card small { color: var(--sub); font-size: 12px; }
+.feat { display: flex; gap: 14px; margin: 0 20px 22px; }
+.feat-ph { position: relative; width: 96px; height: 120px; border-radius: 48px 48px 16px 16px; background-size: cover; background-position: center; flex: none; }
+.feat-ph.bri { background: var(--surface2); display: grid; place-items: center; } .feat-ph.bri img { width: 84px; }
+.feat-ph .no { position: absolute; left: -4px; top: -4px; width: 28px; height: 28px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.feat-tx h3 { font-size: 16px; font-weight: 700; margin: 4px 0 6px; } .feat-tx p { font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 6px; }
+.feat-tx .link { font-size: 13px; color: var(--eyebrow); text-decoration: none; padding: 0; }
+.feat-tx .link svg { width: 14px; height: 14px; }
+.side-tabs { display: flex; gap: 6px; margin-top: 24px; }
+.side-tabs button { height: 32px; padding: 0 14px; border-radius: 16px; font-size: 13px; font-weight: 700; border: 1px solid rgba(127,127,127,.3); color: inherit; }
+.side-tabs button.on { background: #D7FF3A; color: #0E0E0F; border-color: #D7FF3A; }
+[data-theme="light"] .side-tabs button.on { background: #1E2A3A; color: #fff; border-color: #1E2A3A; }
+.side-tabs + .demo { margin-top: 10px; }
+.feat-list li { padding: 8px 0; border-top: 1px solid rgba(127,127,127,.15); font-size: 13px; line-height: 1.5; }
+.feat-list li:first-child { border-top: 0; }
+.feat-list b { display: block; font-size: 14px; }
+.feat-list span { opacity: .65; }

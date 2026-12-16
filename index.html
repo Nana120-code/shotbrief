@@ -36,7 +36,19 @@
       <p class="eyebrow">UI/UX 포트폴리오 · 기말평가</p>
       <h1>샷브리프</h1>
       <p>촬영 레퍼런스를 모으고, 팀과 함께 고르고,<br />한 장의 브리프로 공유하는 서비스</p>
-      <div class="demo">
+      <div class="side-tabs" role="tablist"><button class="on" data-side="steps">체험 순서</button><button data-side="feats">주요 기능</button></div>
+      <div class="demo" id="sideFeats" hidden>
+        <p class="demo-h">주요 기능 <span>· 6가지</span></p>
+        <ol class="feat-list">
+          <li><b>핀 링크로 레퍼런스 수집</b><span>Pinterest 링크 → 사진·제목 자동 등록</span></li>
+          <li><b>사진 자동 분석</b><span>대표 색 5가지·비율 + AI가 질감·조명 정리</span></li>
+          <li><b>최종 후보 선택</b><span>최대 10장 · 실시간 N / 10장 · 팀 의견</span></li>
+          <li><b>AI 촬영 도우미 브리</b><span>후보 추천 · 의견 요약 · 참고 요소 작성</span></li>
+          <li><b>브리프 발행</b><span>순서 정리 · 빠진 참고 요소 검증</span></li>
+          <li><b>공유 링크</b><span>로그인 없이 어느 기기에서나 열림</span></li>
+        </ol>
+      </div>
+      <div class="demo" id="sideSteps">
         <p class="demo-h">체험 순서 <span>· 눌러서 바로 이동</span></p>
         <ol>
           <li><a href="#/board/blue" data-demo>보드 열기 <small>작업 보드에서 후보 살펴보기</small></a></li>

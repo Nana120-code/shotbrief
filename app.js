@@ -230,6 +230,7 @@ R.home = () => {
     <div class="inner"><div class="row">${statusTag(b.status)} <span>${b.date}${dday(b)}</span></div>
       <h1 class="serif">${esc(b.title)}</h1><p class="meta">후보 ${b.cands.length}장 · 팀 의견 ${opinions}개 · 최종 ${b.sel.length}/${MAX}</p>
       <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" style="height:46px" data-go="#/board/blue">보드 열기 ${I.arrow}</button></div></div></div>
+  ${S.tourHidden ? '' : `<div class="tour-card" data-go="#/features"><img src="img/bri.webp" alt="" /><div><b>처음이라면, 기능 둘러보기</b><small>6가지 핵심 기능을 1분 만에 살펴봐요</small></div><button class="icon-btn" data-act="hideTour" aria-label="닫기">${I.close}</button></div>`}
   <div class="section"><div class="section-head"><div><p class="eyebrow">All boards</p><h2 class="serif h2" style="margin-top:4px">다른 보드</h2></div><button class="text-btn" style="padding:0" data-go="#/categories">카테고리 ›</button></div>
     <div class="chips" style="margin-bottom:14px">${[['all','전체'],['progress','진행'],['review','검토'],['done','발행'],['draft','초안']].map(([k,l]) => `<button class="chip ${homeFilter===k?'on':''}" data-act="homeFilter" data-f="${k}">${l} ${counts(k)}</button>`).join('')}</div>
     ${others.length ? `<div class="carousel">${others.map(([k,x]) => `<button class="bcard" ${bg(x.hero)} data-go="#/board/${k}">${statusTag(x.status)}<span class="txt">${esc(x.title)}<small>후보 ${x.cands.length}장 · 최종 ${x.sel.length}</small></span></button>`).join('')}</div>`
@@ -381,6 +382,7 @@ R.account = () => {
     <button data-go="#/settings/notify">${I.bell}<span class="grow">알림 설정</span>${I.chev}</button>
     <button data-act="team">${I.team}<span class="grow">팀 관리</span><span class="val">3명</span>${I.chev}</button>
     <button data-act="links">${I.link}<span class="grow">공유 링크 관리</span><span class="val">${Object.values(S.boards).filter(b => b.published).length}개</span>${I.chev}</button>
+    <button data-go="#/features">${I.spark.replace('width="16" height="16"', '')}<span class="grow">기능 둘러보기</span>${I.chev}</button>
     <button data-go="#/help">${I.help}<span class="grow">도움말</span>${I.chev}</button>
     <button data-go="#/terms">${I.copy}<span class="grow">이용약관 · 개인정보 처리방침</span>${I.chev}</button></div>
   <button class="text-btn" style="width:100%;color:var(--danger);margin-top:14px" data-act="logout">로그아웃</button>
@@ -413,6 +415,21 @@ R.notifications = () => `<section class="screen">
 R['settings/notify'] = () => `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/account" aria-label="뒤로">${I.back}</button></div>
   <div class="pad"><h1 class="serif h1">알림 설정</h1></div>
   <div class="menu">${[['comment','팀 의견','후보에 새 의견이 달리면'],['review','검토 링크 만료','만료 하루 전에'],['publish','브리프 발행','팀원이 공유본을 발행하면']].map(([k,t,d]) => `<button data-act="notifPref" data-k="${k}" role="switch" aria-checked="${S.notifPrefs[k]}"><span class="grow">${t}<small style="display:block;color:var(--sub);font-size:12px;font-weight:400">${d}</small></span><span class="switch ${S.notifPrefs[k]?'on':''}"></span></button>`).join('')}</div></section>`;
+
+const FEATURES = [
+  { k: '01', t: '핀 링크로 레퍼런스 모으기', d: 'Pinterest 핀 링크를 붙여 넣으면 사진·제목을 자동으로 가져와요. 잘못된 링크는 바로 알려 줘요.', img: 'leather', go: '#/add/blue', cta: '핀 추가해 보기' },
+  { k: '02', t: '사진 자동 분석 · 색감 질감 조명', d: '대표 색 5가지와 비율을 뽑고, AI 브리가 사진을 보고 질감·조명·촬영 장비를 정리해요.', img: 'fabric', go: '#/candidate/fabric?b=blue', cta: '분석 화면 보기' },
+  { k: '03', t: '팀과 함께 최종 후보 고르기', d: '‘+ 최종 후보’로 최대 10장까지 골라요. 남은 수가 실시간으로 보이고, 팀원은 사진마다 의견을 남겨요.', img: 'jacket', go: '#/board/blue', cta: '보드에서 골라 보기' },
+  { k: '04', t: 'AI 촬영 도우미 브리', d: '보드의 사진과 팀 의견을 읽고 후보 추천, 의견 요약, 촬영 참고 요소 작성을 해 줘요. 버튼 한 번으로 바로 적용돼요.', img: 'bri', go: '#/board/blue', cta: '브리와 대화하기', bri: true },
+  { k: '05', t: '한 장의 브리프로 발행', d: '최종 후보 순서를 정하고 사진마다 촬영 참고 요소를 적어요. 빠진 항목이 있으면 발행 전에 알려 줘요.', img: 'flatlay', go: '#/edit/blue', cta: '최종안 편집 보기' },
+  { k: '06', t: '로그인 없이 보는 공유 링크', d: '링크 하나로 촬영팀 누구나 브리프를 열 수 있어요. 링크 안에 브리프가 담겨 어느 기기에서나 열려요.', img: 'window', go: '#/share/winter', cta: '공유 브리프 보기' },
+];
+R.features = () => `<section class="screen" style="padding-bottom:40px">
+  <div class="topbar"><button class="icon-btn" data-back="#/home" aria-label="뒤로">${I.back}</button><span class="title">기능 둘러보기</span><span style="width:44px"></span></div>
+  <div class="pad"><p class="eyebrow">How it works</p><h1 class="serif h1" style="margin:6px 0 8px">샷브리프로<br>할 수 있는 일</h1><p class="sub" style="margin-bottom:22px">레퍼런스 수집부터 촬영팀 공유까지, 한 흐름으로 이어져요.</p></div>
+  ${FEATURES.map(f => `<div class="feat"><div class="feat-ph ${f.img === 'bri' ? 'bri' : ''}" ${f.img === 'bri' ? '' : bg(f.img)}>${f.img === 'bri' ? '<img src="img/bri-talk.webp" alt="" />' : ''}<span class="no">${f.k}</span></div>
+    <div class="feat-tx"><h3>${f.t}</h3><p>${f.d}</p><button class="link" data-act="featGo" data-go2="${f.go}" ${f.bri ? 'data-bri="1"' : ''}>${f.cta} ${I.chev}</button></div></div>`).join('')}
+  <div class="pad" style="margin-top:8px"><button class="btn block" data-go="#/home">시작하기</button></div></section>`;
 
 R.help = () => `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/account" aria-label="뒤로">${I.back}</button></div>
   <div class="pad"><h1 class="serif h1" style="margin-bottom:18px">도움말</h1>
@@ -688,11 +705,13 @@ function handle(a, d, el) {
       <label class="label" for="pfRole" style="margin-top:16px">역할</label><input class="field" id="pfRole" maxlength="16" value="${esc(S.role || '포토 디렉터')}" />
       <button class="btn block" style="margin-top:22px" type="submit">저장하기</button></form><button class="text-btn" style="width:100%;color:var(--danger);margin-top:6px" data-act="delAccount">계정 삭제</button>`);
       setTimeout(() => { const f = $('#pf'); if (f) f.onsubmit = ev => { ev.preventDefault(); const n = $('#pfName').value.trim(); if (!n) { $('#pfName').classList.add('err'); const h = $('#pfHelp'); h.classList.add('err'); h.textContent = '이름을 입력해 주세요.'; return; } S.name = n; S.role = $('#pfRole').value.trim() || '포토 디렉터'; save(); closeLayer(); render(); toast('프로필을 저장했어요'); }; }, 50); break;
-    case 'delAccount': confirmDialog('계정을 삭제할까요?', '모든 보드, 최종 후보, 의견이 삭제되고<br>되돌릴 수 없어요.', '계정 삭제', () => { const t = S.theme; S = fresh(); S.theme = t; save(); welIdx = 0; go('#/welcome'); setTimeout(() => toast('계정을 삭제했어요'), 300); }); break;
+    case 'delAccount': confirmDialog('계정을 삭제할까요?', '모든 보드, 최종 후보, 의견이 삭제되고<br>되돌릴 수 없어요.', '계정 삭제', () => { const t = S.theme; S = fresh(); S.theme = t; save(); welIdx = 0; Object.keys(briChat).forEach(k => delete briChat[k]); go('#/welcome'); setTimeout(() => toast('계정을 삭제했어요'), 300); }); break;
     case 'copyHex': copy(d.h); toast(`${d.h} 복사했어요`); break;
     case 'reanalyze': if (S.extra[d.id]) { S.extra[d.id].aiTried = false; render(); analyzePin(d.id); } break;
+    case 'hideTour': S.tourHidden = true; save(); render(); toast('내 계정 › 기능 둘러보기에서 다시 볼 수 있어요'); break;
+    case 'featGo': go(d.go2); if (d.bri) setTimeout(() => openBri('blue'), 450); break;
     case 'logout': confirmDialog('로그아웃할까요?', '다시 로그인하면 보드와 즐겨찾기를<br>그대로 볼 수 있어요.', '로그아웃', () => { S.loggedIn = false; save(); welIdx = 0; go('#/welcome'); }); break;
-    case 'reset': confirmDialog('데모 데이터를 초기화할까요?', '보드, 최종 후보, 의견, 즐겨찾기가<br>처음 상태로 돌아가요.', '초기화', () => { const t = S.theme; S = fresh(); S.theme = t; S.loggedIn = true; save(); toast('처음 상태로 돌렸어요'); go('#/home'); }); break;
+    case 'reset': confirmDialog('데모 데이터를 초기화할까요?', '보드, 최종 후보, 의견, 즐겨찾기가<br>처음 상태로 돌아가요.', '초기화', () => { const t = S.theme; S = fresh(); S.theme = t; S.loggedIn = true; save(); Object.keys(briChat).forEach(k => delete briChat[k]); homeFilter = 'all'; boardTab = 'all'; boardView = 'grid'; boardSort = 'recent'; favFilter = 'all'; toast('처음 상태로 돌렸어요'); go('#/home'); }); break;
   }
 }
 function copy(text) {
@@ -701,6 +720,10 @@ function copy(text) {
 }
 
 /* demo guide (desktop side panel) */
+document.querySelectorAll('[data-side]').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('[data-side]').forEach(x => x.classList.toggle('on', x === t));
+  $('#sideSteps').hidden = t.dataset.side !== 'steps'; $('#sideFeats').hidden = t.dataset.side !== 'feats';
+}));
 document.querySelectorAll('[data-demo]').forEach(l => l.addEventListener('click', e => {
   e.preventDefault(); if (!S.loggedIn) { S.loggedIn = true; save(); }
   const h = l.getAttribute('href'); if (location.hash === h) render(); else go(h);
