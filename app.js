@@ -337,6 +337,27 @@ R.share = (bid, q) => {
     : `<button class="btn ghost" style="flex:none;width:150px" data-act="copyLink" data-b="${bid}">${I.copy}링크 복사</button><button class="btn" style="flex:1" data-go="#/board/${bid}">작업 보드로 ${I.arrow}</button>`}</div>`;
 };
 
+/* Self-contained brief link: the whole brief travels inside the URL, so it opens on any device without a server. */
+const b64e = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = str => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+function briefHash(bid) {
+  const b = S.boards[bid];
+  const data = { t: b.title, d: b.date.split('·')[0].trim(), v: b.ver || 1, h: b.hero, i: b.sel.map(id => [C[id].title, C[id].img, S.notes[id] || '', C[id].pin || '']) };
+  return '#/brief/' + b64e(JSON.stringify(data));
+}
+R.brief = (code) => {
+  let D; try { D = JSON.parse(b64d(code || '')); } catch (e) { D = null; }
+  if (!D || !Array.isArray(D.i)) return `<section class="screen">${empty(I.link, '브리프를 열 수 없어요', '링크가 잘렸거나 잘못된 주소예요.<br>공유한 사람에게 링크를 다시 받아 주세요.', `<button class="btn" data-go="#/welcome">샷브리프 둘러보기</button>`)}</section>`;
+  return `<section class="screen" style="padding-bottom:130px">
+  <div class="hero share-hero" ${bg(D.h || 'model')}>
+    <div class="inner"><p class="eyebrow" style="color:${S.theme==='dark'?'#D7FF3A':'#F4E6D9'}">Shot brief · 촬영팀 공유본 · ver ${D.v}</p><h1 class="serif" style="font-size:40px;margin:6px 0 12px">${esc(D.t)}</h1>
+      <div style="display:flex;gap:8px"><span class="chip-glass">${esc(D.d)}</span><span class="chip-glass">이미지 ${D.i.length}장</span></div></div></div>
+  <div style="height:24px"></div>
+  ${D.i.map(([t, img, note, pin], n) => `<div class="shot"><div class="ph" ${bg(img)}><span class="no">${String(n+1).padStart(2,'0')}</span></div><h3>${esc(t)}</h3><p class="note">${esc(note || '참고 요소 없음')}</p>${pin ? `<a class="link" href="${esc(pin)}" target="_blank" rel="noopener" style="margin-top:4px">원본 핀 열기 ${I.ext}</a>` : ''}</div>`).join('')}
+  </section>
+  <div class="bar"><button class="btn block" data-go="${S.loggedIn ? '#/home' : '#/welcome'}">${S.loggedIn ? '내 보드로 돌아가기' : '샷브리프로 브리프 만들기'}</button></div>`;
+};
+
 let favFilter = 'all';
 R.favorites = () => {
   const favs = S.favs.filter(id => C[id] && boardOf(id));
@@ -429,7 +450,7 @@ function parse() {
 let lastRoute = '';
 function render() {
   const [fn, args, name] = parse();
-  const authFree = ['splash','welcome','login','login-sent','terms'];
+  const authFree = ['splash','welcome','login','login-sent','terms','brief'];
   const teamView = name === 'share' && /[?&]team=1/.test(location.hash);
   if (!S.loggedIn && !authFree.includes(name) && !teamView) { go('#/welcome'); return; }
   const prevScroll = name === lastRoute ? (app.querySelector('.screen')||{}).scrollTop : 0;
@@ -641,7 +662,7 @@ function handle(a, d, el) {
     case 'extend': S.boards[bid].days = (S.boards[bid].days || 0) + 7; save(); closeLayer(); toast(`검토 링크를 7일 연장했어요`); render(); break;
     case 'closeLink': confirmDialog('검토 링크를 종료할까요?', '종료하면 팀원이 더 이상 이 링크로<br>후보를 보거나 의견을 남길 수 없어요.', '링크 종료', () => { S.boards[bid].linkClosed = true; S.boards[bid].days = 0; save(); toast('검토 링크를 종료했어요'); render(); }); break;
     case 'newLink': S.boards[bid].linkClosed = false; S.boards[bid].days = 7; save(); closeLayer(); toast('새 검토 링크를 만들었어요'); render(); break;
-    case 'teamView': closeLayer(); go(`#/share/${bid}?team=1`); break;
+    case 'teamView': closeLayer(); go(briefHash(bid)); break;
     case 'toEdit': { const b = S.boards[bid]; if (!b.sel.length) { closeLayer(); toast('최종 후보를 1장 이상 골라 주세요'); return; } closeLayer(); go('#/edit/' + bid); break; }
     case 'move': { const b = S.boards[bid]; const i = +d.i, j = i + +d.d; if (j < 0 || j >= b.sel.length) return; [b.sel[i], b.sel[j]] = [b.sel[j], b.sel[i]]; save(); render(); toast('순서를 바꿨어요'); break; }
     case 'preview': go(`#/share/${bid}?preview=1`); break;
@@ -650,7 +671,7 @@ function handle(a, d, el) {
         miss.forEach(id => { $('#n-' + id).classList.add('err'); $('#e-' + id).hidden = false; }); $('#fc-' + miss[0]).scrollIntoView({ behavior:'smooth', block:'center' }); toast(`참고 요소가 빠진 후보가 ${miss.length}장 있어요`); return; }
       b.published = true; b.status = 'done'; b.ver = (b.ver || 0) + 1; save(); go('#/share/' + bid); setTimeout(() => toast(`버전 ${b.ver}을 발행했어요`), 300); break; }
     case 'shareSheet': openSheet('결과 링크 공유', `<p class="sub">촬영팀은 로그인 없이 브리프를 볼 수 있어요.</p><button class="opt" data-act="copyLink" data-b="${bid}">링크 복사 ${I.copy.replace('<svg','<svg width="20" height="20"')}</button><button class="opt" data-act="teamView" data-b="${bid}">촬영팀 화면으로 보기 ${I.chev}</button>`); break;
-    case 'copyLink': closeLayer(); copy(location.origin + location.pathname + `#/share/${bid}?team=1`); toast('결과 링크를 복사했어요'); break;
+    case 'copyLink': closeLayer(); copy(location.origin + location.pathname + briefHash(bid)); toast('결과 링크를 복사했어요 · 누구나 열 수 있어요'); break;
     case 'ai': openBri(bid); break;
     case 'briQuick': briSend(bid, d.q); break;
     case 'briAct': briApply(bid, +d.k); break;
@@ -678,6 +699,13 @@ function copy(text) {
   const fallback = () => { try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } catch (e) {} };
   try { navigator.clipboard.writeText(text).catch(fallback); } catch (e) { fallback(); }
 }
+
+/* demo guide (desktop side panel) */
+document.querySelectorAll('[data-demo]').forEach(l => l.addEventListener('click', e => {
+  e.preventDefault(); if (!S.loggedIn) { S.loggedIn = true; save(); }
+  const h = l.getAttribute('href'); if (location.hash === h) render(); else go(h);
+  if (l.hasAttribute('data-bri')) setTimeout(() => openBri('blue'), 450);
+}));
 
 /* ---------- boot ---------- */
 applyTheme();
