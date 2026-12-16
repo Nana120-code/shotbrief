@@ -469,3 +469,8 @@ a.opt { text-decoration: none; color: var(--text); }
 .bri-todo svg { color: var(--sub); }
 .hero-actions .btn:first-child { flex: 0 0 auto; padding: 0 26px; }
 [data-theme="light"] .tag.done, [data-theme="light"] .tag.review, [data-theme="light"] .tag.draft, [data-theme="light"] .tag { background: rgba(14,14,15,.62); color: #fff; }
+.tag.dd { background: rgba(255,255,255,.92); color: #0E0E0F; }
+.tag.dd::before { display: none; }
+.hero .row { gap: 6px; margin-bottom: 10px; }
+.hero .meta { margin-top: 6px; }
+.hero .meta.hstats { margin-top: 2px; opacity: .85; }

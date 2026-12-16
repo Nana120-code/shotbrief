@@ -65,8 +65,8 @@ const C = {
 const B0 = {
   blue:    { title:'블루 룩 촬영', status:'progress', date:'12월 29일 촬영 · 팀원 3명', shoot:'2026-12-29', hero:'model', cands:['fabric','leather','studio','buckle','jacket','flatlay','diffuse','watch','denimshirt','window','strap'], sel:['fabric'], days:6 },
   caramel: { title:'캐러멜 백 클로즈업', status:'review', date:'12월 23일 촬영 · 팀원 3명', shoot:'2026-12-23', hero:'leather', cands:['leather','strap','watch','buckle'], sel:[], days:2 },
-  winter:  { title:'윈터 데님 룩북', status:'done', date:'12월 8일 촬영 · 버전 2 발행', hero:'board-winter', cands:['denimshirt','jacket','flatlay','window'], sel:['denimshirt','jacket','flatlay','window'], published:true, ver:2 },
-  studio:  { title:'스튜디오 조명 테스트', status:'draft', date:'촬영일 미정 · 나 혼자', hero:'board-studio', cands:['studio','diffuse','window'], sel:[] },
+  winter:  { title:'윈터 데님 룩북', status:'done', date:'12월 8일 촬영 · 버전 2 발행', hero:'denimshirt', cands:['denimshirt','jacket','flatlay','window'], sel:['denimshirt','jacket','flatlay','window'], published:true, ver:2 },
+  studio:  { title:'스튜디오 조명 테스트', status:'draft', date:'촬영일 미정 · 나 혼자', hero:'diffuse', cands:['studio','diffuse','window'], sel:[] },
 };
 const STATUS = { progress:['진행 중',''], review:['검토 중','review'], done:['발행됨','done'], draft:['초안','draft'] };
 const CATS = ['색감','질감','조명','구도','스타일링','소품','포즈','장소'];
@@ -91,7 +91,7 @@ try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}'));
 { const F = fresh(); ['boards', 'notes', 'my', 'notifPrefs'].forEach(k => { if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = F[k]; }); if (!Array.isArray(S.favs)) S.favs = F.favs; if (!S.boards.blue) S.boards.blue = F.boards.blue; }
 if (S.extra) Object.keys(S.extra).forEach(addExtra);
 if (S.boards.winter && !S.boards.winter.ver) S.boards.winter.ver = 2;
-if (S.boards.caramel && S.boards.caramel.hero === 'board-caramel') S.boards.caramel.hero = 'leather';
+{ const H = { caramel: ['board-caramel', 'leather'], winter: ['board-winter', 'denimshirt'], studio: ['board-studio', 'diffuse'] }; Object.entries(H).forEach(([k, [o, n]]) => { if (S.boards[k] && S.boards[k].hero === o) S.boards[k].hero = n; }); }
 ['denimshirt','jacket','flatlay','window'].forEach(k => { if (!S.notes[k]) S.notes[k] = fresh().notes[k]; });
 ['blue', 'caramel', 'winter'].forEach(k => { const b = S.boards[k]; if (b && /^11월/.test(b.date)) { b.date = B0[k].date; b.shoot = B0[k].shoot; } });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -139,6 +139,7 @@ const finalPill = (bid, id) => { const on = S.boards[bid].sel.includes(id); retu
 const bmBtn = id => { const on = S.favs.includes(id); return `<button class="bm" data-act="fav" data-id="${id}" aria-label="즐겨찾기" aria-pressed="${on}">${on?I.bookmarkF:I.bookmark}</button>`; };
 const soonLink = () => Object.entries(S.boards).filter(([, x]) => x.days && !x.linkClosed).sort((a, b) => a[1].days - b[1].days)[0];
 const dday = b => { if (!b.shoot) return ''; const t = new Date(); t.setHours(0, 0, 0, 0); const d = Math.round((new Date(b.shoot + 'T00:00:00') - t) / 86400000); return d > 0 ? ` · D-${d}` : d === 0 ? ' · 오늘 촬영' : ''; };
+const ddayTag = b => { const t = dday(b).replace(' · ', ''); return t ? `<span class="tag dd">${t}</span>` : ''; };
 const statusTag = s => `<span class="tag ${STATUS[s][1]}">${STATUS[s][0]}</span>`;
 const empty = (icon, title, msg, btn) => `<div class="empty"><div class="ic">${icon}</div><b>${title}</b><p>${msg}</p>${btn||''}</div>`;
 
@@ -231,8 +232,8 @@ R.home = () => {
       <button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button>
       <button class="icon-btn" data-go="#/notifications" aria-label="알림">${I.bell}${S.notifs?'<i class="dot"></i>':''}</button>
       <button class="icon-btn" data-go="#/new" aria-label="새 보드">${I.plus}</button></div></div>
-    <div class="inner"><div class="row">${statusTag(b.status)} <span>${b.date}${dday(b)}</span></div>
-      <h1 class="serif">${esc(b.title)}</h1><p class="meta">후보 ${b.cands.length}장 · 팀 의견 ${opinions}개 · 최종 ${b.sel.length}/${MAX}</p>
+    <div class="inner"><div class="row">${statusTag(b.status)}${ddayTag(b)}</div>
+      <h1 class="serif">${esc(b.title)}</h1><p class="meta">${esc(b.date)}</p><p class="meta hstats">후보 ${b.cands.length}장 · 팀 의견 ${opinions}개 · 최종 ${b.sel.length}/${MAX}</p>
       <div class="hero-actions"><button class="btn" data-go="#/board/blue">보드 열기 ${I.arrow}</button></div></div></div>
   ${S.tourHidden ? '' : `<div class="tour-card" data-go="#/features"><img src="img/bri.webp" alt="" /><div><b>처음이라면, 기능 둘러보기</b><small>6가지 핵심 기능을 1분 만에 살펴봐요</small></div><button class="icon-btn" data-act="hideTour" aria-label="닫기">${I.close}</button></div>`}
   <div class="section"><div class="section-head"><div><p class="eyebrow">All boards</p><h2 class="serif h2" style="margin-top:4px">다른 보드</h2></div><button class="text-btn" style="padding:0" data-go="#/categories">카테고리 ›</button></div>
@@ -265,7 +266,7 @@ R.board = (bid) => {
   <div class="hero" ${bg(b.hero)}>
     <div class="topbar overlay" style="padding:0 4px"><button class="back-link" data-back="#/home">${I.back}보드 목록</button><div style="display:flex">
       <button class="icon-btn" data-go="#/add/${bid}" aria-label="후보 추가">${I.plus}</button><button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button><button class="icon-btn" data-act="boardMore" data-b="${bid}" aria-label="더보기">${I.more}</button></div></div>
-    <div class="inner"><div class="row">${statusTag(b.status)} <span>${esc(b.date)}${dday(b)}</span></div><h1 class="serif">${esc(b.title)}</h1><p class="meta">후보 ${b.cands.length}장 · 의견 ${opinions}개${b.days ? ` · 검토 링크 ${b.days}일 남음` : b.published ? ' · 공유본 발행됨' : ''}</p></div></div>
+    <div class="inner"><div class="row">${statusTag(b.status)}${ddayTag(b)}</div><h1 class="serif">${esc(b.title)}</h1><p class="meta">${esc(b.date)}</p><p class="meta hstats">후보 ${b.cands.length}장 · 의견 ${opinions}개${b.days ? ` · 검토 링크 ${b.days}일 남음` : b.published ? ' · 공유본 발행됨' : ''}</p></div></div>
   <div class="tabs" role="tablist">${[['all','전체'],['sel','최종 후보'],['fav','즐겨찾기'],['cm','의견 있음']].map(([k,l]) => `<button role="tab" class="${boardTab===k?'on':''}" data-act="boardTab" data-t="${k}">${l} ${n[k]}</button>`).join('')}</div>
   <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px 10px 14px">
     <button class="text-btn" style="display:flex;gap:6px;align-items:center;padding:12px 6px" data-act="boardSort">${I.sort}${{recent:'최근 추가순',comments:'의견 많은 순',name:'이름순'}[boardSort]}</button>
