@@ -48,19 +48,19 @@ const I = {
 const IMG = k => /^https?:/.test(k) ? k : `img/${k}.webp`;
 const PAL = {"board-caramel":[["#101110",5],["#242526",27],["#6E6D5F",15],["#979085",31],["#C2C3B9",21]],"board-studio":[["#13120F",8],["#3E3834",5],["#665E57",19],["#7C736E",8],["#928782",60]],"board-winter":[["#121316",21],["#46474B",15],["#8A878A",20],["#B1A49C",24],["#DDCEC5",20]],"buckle":[["#161823",21],["#2E3446",18],["#77685B",5],["#A9A3A0",7],["#BFBAB6",49]],"denimshirt":[["#534F4B",10],["#566470",11],["#87674E",7],["#A2856B",21],["#CDB69F",51]],"diffuse":[["#585552",3],["#87817C",18],["#9A9792",19],["#BFBEBC",32],["#D6D7DB",28]],"fabric":[["#101723",3],["#202C3A",54],["#314153",18],["#54677E",17],["#6C8198",7]],"flatlay":[["#462511",20],["#2C343A",6],["#46494C",13],["#978A81",46],["#AAA199",14]],"jacket":[["#1B1613",7],["#49413B",26],["#6F665D",21],["#8B7D73",28],["#F2E5DC",18]],"leather":[["#5D2D17",5],["#804020",8],["#9D5C39",5],["#BA7F5F",6],["#B3AAA5",76]],"model":[["#705B46",4],["#83715D",5],["#A08A71",52],["#B9A082",8],["#CFB698",31]],"strap":[["#3B1E10",7],["#69351A",28],["#766B61",7],["#91867D",16],["#D7CDC5",43]],"studio":[["#524E43",5],["#7F7364",18],["#9C928A",41],["#C4BFBA",26],["#F8F5F0",11]],"watch":[["#281C16",9],["#2E3034",8],["#552E18",9],["#6C412A",15],["#9E948A",59]],"window":[["#2A221D",25],["#4C4642",20],["#83776A",14],["#A08974",20],["#E3DAD0",20]]};  // [hex, share%] · dark → light
 const C = {
-  fabric:     { title:'블루 원단 질감', img:'fabric', tags:['색감','질감'], tone:'딥 네이비 중심 · 저채도 · 차가운 톤', texture:'트윌 조직이 선명한 데님 · 굵은 결', light:'측광 45° · 결을 따라 부드러운 그림자',
+  fabric:     { title:'블루 원단 질감', img:'fabric', tags:['색감','질감'], tone:'딥 네이비 중심 · 저채도 · 차가운 톤', texture:'트윌 조직이 선명한 데님 · 굵은 결', light:'측광 45° · 결을 따라 부드러운 그림자', tTip:'매크로 렌즈로 15–30cm 근접 · 결 방향과 직각으로 빛', gear:'소프트박스 1 (45° 측면) + 반대편 블랙 플래그',
                 comments:[['포','포토그래퍼','10분 전','결이 잘 보여서 메인 컷 배경으로 좋아요.'],['스','스타일리스트','1시간 전','카라멜 가죽과 톤이 잘 맞아요.']] },
-  leather:    { title:'카라멜 가죽 가방', img:'leather', gallery:['leather','strap','flatlay'], tags:['소품','질감'], tone:'웜 그레이 배경 + 카라멜 브라운 포인트', texture:'세미 글로시 소가죽 · 스티치 디테일', light:'정면 소프트박스 · 바닥 그림자 약하게',
+  leather:    { title:'카라멜 가죽 가방', img:'leather', gallery:['leather','strap','flatlay'], tags:['소품','질감'], tone:'웜 그레이 배경 + 카라멜 브라운 포인트', texture:'세미 글로시 소가죽 · 스티치 디테일', light:'정면 소프트박스 · 바닥 그림자 약하게', tTip:'50–80cm · 가죽 광택이 날아가지 않게 노출 -1/3', gear:'대형 소프트박스 정면 위 + 바닥 화이트 반사판',
                 comments:[['포','포토그래퍼','10분 전','가죽 결이 잘 보여서 히어로 컷 후보로 좋아요.']] },
-  studio:     { title:'밝은 스튜디오', img:'studio', tags:['장소','조명'], tone:'밝은 웜 뉴트럴 · 화이트 하이라이트', texture:'매트한 페이퍼 배경 · 우드 플로어', light:'창가 자연광 · 오후 3시 사선광', comments:[] },
-  buckle:     { title:'버클 디테일', img:'buckle', tags:['소품','색감'], tone:'네이비 웨빙 + 밝은 그레이 배경 · 브라운 포인트', texture:'캔버스 웨빙 · 광택 금속', light:'상단 확산광 · 금속 하이라이트', comments:[] },
-  jacket:     { title:'측면광 레더 재킷', img:'jacket', tags:['조명','포즈','스타일링'], tone:'다크 브라운 · 토프 · 크림 하이라이트', texture:'워싱 데님 · 부드러운 가죽', light:'창문 측면광 · 벽에 창틀 그림자', comments:[['스','스타일리스트','어제','가방은 어깨에 짧게 메는 게 좋아요.']] },
-  flatlay:    { title:'데님·가죽 플랫레이', img:'flatlay', tags:['구도','색감'], tone:'초콜릿 브라운 + 차콜 데님 · 토프 배경', texture:'린넨 배경 · 데님 · 가죽', light:'위에서 내려오는 확산광', comments:[] },
-  diffuse:    { title:'확산광 스튜디오', img:'diffuse', tags:['조명','장소','구도'], tone:'뉴트럴 그레이 · 화이트 · 무채색', texture:'호리존 페이퍼 · 콘크리트 바닥', light:'옥타박스 키라이트 + 실크 반사판', comments:[] },
-  watch:      { title:'손목 시계 디테일', img:'watch', tags:['포즈','소품'], tone:'코냑 브라운 · 차콜 · 웜 그레이', texture:'풀그레인 가죽 · 데님 커프', light:'창가 역광 · 손등 하이라이트', comments:[] },
-  denimshirt: { title:'데님 셔츠 착용', img:'denimshirt', tags:['스타일링','색감'], tone:'크림 베이지 배경 · 그레이 데님 · 카멜', texture:'워싱 데님 · 코튼 치노', light:'정면 소프트라이트 · 벽 그림자 약하게', comments:[['포','포토그래퍼','2일 전','소매 롤업 디테일이 예뻐요.'],['스','스타일리스트','2일 전','벨트는 브라운으로 고정할게요.']] },
-  window:     { title:'창가 자연광', img:'window', tags:['조명','장소','포즈'], tone:'차콜 그림자 · 웜 베이지 · 고대비', texture:'데님 · 페인트 벽', light:'오후 창가 직사광 · 창틀 그림자', comments:[] },
-  strap:      { title:'가죽 스트랩 디테일', img:'strap', tags:['질감','소품'], tone:'카라멜 브라운 · 아이보리 배경', texture:'스티치 가죽 · 린넨 배경', light:'사선 측광 · 스티치 강조', comments:[['포','포토그래퍼','3일 전','스티치에 초점 맞춰서 매크로로 찍을게요.']] },
+  studio:     { title:'밝은 스튜디오', img:'studio', tags:['장소','조명'], tone:'밝은 웜 뉴트럴 · 화이트 하이라이트', texture:'매트한 페이퍼 배경 · 우드 플로어', light:'창가 자연광 · 오후 3시 사선광', tTip:'공간 전체가 보이게 24–35mm 광각', gear:'자연광 + 화이트 반사판, 필요하면 확산 천', comments:[] },
+  buckle:     { title:'버클 디테일', img:'buckle', tags:['소품','색감'], tone:'네이비 웨빙 + 밝은 그레이 배경 · 브라운 포인트', texture:'캔버스 웨빙 · 광택 금속', light:'상단 확산광 · 금속 하이라이트', tTip:'100mm 매크로 · 금속 반사에 주의', gear:'스트립 소프트박스 상단 + 블랙 카드로 반사 조절', comments:[] },
+  jacket:     { title:'측면광 레더 재킷', img:'jacket', tags:['조명','포즈','스타일링'], tone:'다크 브라운 · 토프 · 크림 하이라이트', texture:'워싱 데님 · 부드러운 가죽', light:'창문 측면광 · 벽에 창틀 그림자', tTip:'전신 85mm · 재킷 주름이 보이게 측면 포즈', gear:'창문 자연광 + 반대쪽 반사판 1', comments:[['스','스타일리스트','어제','가방은 어깨에 짧게 메는 게 좋아요.']] },
+  flatlay:    { title:'데님·가죽 플랫레이', img:'flatlay', tags:['구도','색감'], tone:'초콜릿 브라운 + 차콜 데님 · 토프 배경', texture:'린넨 배경 · 데님 · 가죽', light:'위에서 내려오는 확산광', tTip:'탑뷰 정수직 촬영 · 50mm', gear:'오버헤드 확산광(대형 디퓨저) + 사방 화이트 보드', comments:[] },
+  diffuse:    { title:'확산광 스튜디오', img:'diffuse', tags:['조명','장소','구도'], tone:'뉴트럴 그레이 · 화이트 · 무채색', texture:'호리존 페이퍼 · 콘크리트 바닥', light:'옥타박스 키라이트 + 실크 반사판', tTip:'배경과 바닥 경계가 안 보이게 로우앵글', gear:'옥타박스 키라이트 + 실크 반사판 + 배경 조명 1', comments:[] },
+  watch:      { title:'손목 시계 디테일', img:'watch', tags:['포즈','소품'], tone:'코냑 브라운 · 차콜 · 웜 그레이', texture:'풀그레인 가죽 · 데님 커프', light:'창가 역광 · 손등 하이라이트', tTip:'85–100mm · 손목 피부 결과 가죽 대비', gear:'창가 역광 + 정면 작은 반사판', comments:[] },
+  denimshirt: { title:'데님 셔츠 착용', img:'denimshirt', tags:['스타일링','색감'], tone:'크림 베이지 배경 · 그레이 데님 · 카멜', texture:'워싱 데님 · 코튼 치노', light:'정면 소프트라이트 · 벽 그림자 약하게', tTip:'상반신 50mm · 소매 롤업 디테일 강조', gear:'소프트박스 정면 + 필 라이트 약하게', comments:[['포','포토그래퍼','2일 전','소매 롤업 디테일이 예뻐요.'],['스','스타일리스트','2일 전','벨트는 브라운으로 고정할게요.']] },
+  window:     { title:'창가 자연광', img:'window', tags:['조명','장소','포즈'], tone:'차콜 그림자 · 웜 베이지 · 고대비', texture:'데님 · 페인트 벽', light:'오후 창가 직사광 · 창틀 그림자', tTip:'35mm · 창틀 그림자가 인물에 걸치게', gear:'오후 직사광(조명 없음) · 그림자 대비 유지', comments:[] },
+  strap:      { title:'가죽 스트랩 디테일', img:'strap', tags:['질감','소품'], tone:'카라멜 브라운 · 아이보리 배경', texture:'스티치 가죽 · 린넨 배경', light:'사선 측광 · 스티치 강조', tTip:'매크로 20–40cm · 스티치에 초점', gear:'사선 측광 1 + 반대편 반사판', comments:[['포','포토그래퍼','3일 전','스티치에 초점 맞춰서 매크로로 찍을게요.']] },
 };
 const B0 = {
   blue:    { title:'블루 룩 촬영', status:'progress', date:'12월 29일 촬영 · 팀원 3명', shoot:'2026-12-29', hero:'model', cands:['fabric','leather','studio','buckle','jacket','flatlay','diffuse','watch','denimshirt','window','strap'], sel:['fabric'], days:6 },
@@ -73,12 +73,13 @@ const CATS = ['색감','질감','조명','구도','스타일링','소품','포�
 const CAT_IMG = { 색감:'fabric', 질감:'strap', 조명:'window', 구도:'flatlay', 스타일링:'denimshirt', 소품:'buckle', 포즈:'jacket', 장소:'studio' };
 const MAX = 10;
 
-const addExtra = id => { const e = S.extra[id]; C[id] = Object.assign({}, C[e.src], { title: e.title, gallery: null, comments: [], extra: true }, e.img ? { img: e.img, pin: e.pin, tone: '핀에서 가져온 사진 · 색감 분석 중', tags: ['핀'] } : {}); };
+const addExtra = id => { const e = S.extra[id]; C[id] = Object.assign({}, C[e.src], { title: e.title, gallery: null, comments: [], extra: true }, e.img ? { img: e.img, pin: e.pin, tone: '핀에서 가져온 사진 · 색감 분석 중', tags: ['핀'], pinPhoto: true, light: '핀 사진', texture: '핀 사진' } : {}); };
 /* ---------- state ---------- */
 const KEY = 'shotbrief-state-v1';
 const fresh = () => ({ theme:'dark', loggedIn:false, boards: JSON.parse(JSON.stringify(B0)), favs:['fabric','studio','buckle'], my:{}, notes:{ fabric:'원단 결이 보이도록 측광으로 근접 촬영', denimshirt:'소매 롤업, 브라운 벨트 고정 · 정면 소프트라이트', jacket:'창문 측면광으로 재킷 질감 강조, 가방은 어깨에 짧게', flatlay:'탑뷰 확산광, 데님과 가죽 비율 6:4', window:'오후 3시 창가 사선광, 창틀 그림자 살리기' }, notifs:true, notifPrefs:{ comment:true, review:true, publish:false }, extraCount:0 });
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
+{ const F = fresh(); ['boards', 'notes', 'my', 'notifPrefs'].forEach(k => { if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = F[k]; }); if (!Array.isArray(S.favs)) S.favs = F.favs; if (!S.boards.blue) S.boards.blue = F.boards.blue; }
 if (S.extra) Object.keys(S.extra).forEach(addExtra);
 if (S.boards.winter && !S.boards.winter.ver) S.boards.winter.ver = 2;
 ['denimshirt','jacket','flatlay','window'].forEach(k => { if (!S.notes[k]) S.notes[k] = fresh().notes[k]; });
@@ -94,7 +95,7 @@ const go = (h) => { location.hash = h; };
 const navStack = [];
 const back = (fallback) => { if (navStack.length > 1) { navStack.pop(); const prev = navStack.pop(); go(prev); } else go(fallback); };
 const allComments = id => [...C[id].comments, ...(S.my[id] || [])];
-const boardOf = id => Object.keys(S.boards).find(b => S.boards[b].cands.includes(id)) || 'blue';
+const boardOf = id => Object.keys(S.boards).find(b => S.boards[b].cands.includes(id)) || null;
 let toastT;
 const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2000); };
 
@@ -264,7 +265,7 @@ R.board = (bid) => {
 let galIdx = 0, galFor = '';
 R.candidate = (id, q) => {
   const c = C[id]; if (!c) return R.notfound();
-  const bid = q.b && S.boards[q.b] ? q.b : boardOf(id); const b = S.boards[bid];
+  const bid = q.b && S.boards[q.b] && S.boards[q.b].cands.includes(id) ? q.b : boardOf(id); if (!bid) return R.notfound(); const b = S.boards[bid];
   if (galFor !== id) { galIdx = 0; galFor = id; }
   const gal = c.gallery || [c.img];
   const pos = b.cands.indexOf(id); const nextId = b.cands[(pos + 1) % b.cands.length];
@@ -280,7 +281,7 @@ R.candidate = (id, q) => {
     <button class="heart ${fav?'on':''}" data-act="favDetail" data-id="${id}" aria-label="즐겨찾기" aria-pressed="${fav}">${fav?I.heartF:I.heart}</button></div>
     <button class="select-btn ${on?'on':''}" style="margin-top:16px" data-act="pickDetail" data-id="${id}" data-b="${bid}">${on ? I.check + ' 최종 후보 선택됨' : '＋ 최종 후보로 선택'} <small>${b.sel.length} / ${MAX}</small></button>
     <div style="margin-top:22px" class="seg" role="tablist">${['색감','질감','조명'].map((t, i) => `<button class="${i===anaTab?'on':''}" data-act="ana" data-i="${i}">${t}</button>`).join('')}</div>
-    <div class="panel">${anaTab === 0 ? (() => { const P = PAL[gal[galIdx]]; if (!P) return `<p class="meta">사진에서 색을 추출하고 있어요…</p>`; return `<p class="meta" style="margin-bottom:10px">사진에서 추출한 대표 색 5가지 · 탭하면 색상 코드를 복사해요</p><div class="palette">${P.map(([h, p]) => `<button class="sw" data-act="copyHex" data-h="${h}" style="background:${h}" aria-label="${h} 복사"></button>`).join('')}</div><div class="palette" style="margin-top:2px">${P.map(([h, p]) => `<span>${h}<b>${p}%</b></span>`).join('')}</div><div class="pal-bar">${P.map(([h, p]) => `<i style="background:${h};flex:${p}"></i>`).join('')}</div><p class="meta" style="margin-top:10px">${esc(galIdx && C[gal[galIdx]] ? C[gal[galIdx]].tone : c.tone)}</p>`; })() : `<p style="font-size:15px;font-weight:500">${esc(anaTab === 1 ? c.texture : c.light)}</p><p class="meta" style="margin-top:6px">${anaTab === 1 ? '촬영 시 질감이 살아나는 거리: 30–50cm 근접' : '추천 장비: 소프트박스 1 + 반사판 1'}</p>`}</div>
+    <div class="panel">${anaTab === 0 ? (() => { const P = PAL[gal[galIdx]]; if (!P) return `<p class="meta">사진에서 색을 추출하고 있어요…</p>`; return `<p class="meta" style="margin-bottom:10px">사진에서 추출한 대표 색 5가지 · 탭하면 색상 코드를 복사해요</p><div class="palette">${P.map(([h, p]) => `<button class="sw" data-act="copyHex" data-h="${h}" style="background:${h}" aria-label="${h} 복사"></button>`).join('')}</div><div class="palette" style="margin-top:2px">${P.map(([h, p]) => `<span>${h}<b>${p}%</b></span>`).join('')}</div><div class="pal-bar">${P.map(([h, p]) => `<i style="background:${h};flex:${p}"></i>`).join('')}</div><p class="meta" style="margin-top:10px">${esc(galIdx && C[gal[galIdx]] ? C[gal[galIdx]].tone : c.tone)}</p>`; })() : (c.pinPhoto ? `<p style="font-size:15px;font-weight:500">핀에서 가져온 사진이라 ${anaTab === 1 ? '질감' : '조명'} 정보가 아직 없어요.</p><p class="meta" style="margin-top:6px">브리에게 물어보면 사진을 보고 정리해 줘요.</p><button class="btn ghost block" style="height:44px;margin-top:12px" data-act="ai" data-b="${bid}">✦ 브리에게 물어보기</button>` : `<p style="font-size:15px;font-weight:500">${esc(anaTab === 1 ? c.texture : c.light)}</p><p class="meta" style="margin-top:6px">${anaTab === 1 ? '촬영 팁 · ' + esc(c.tTip || '') : '추천 장비 · ' + esc(c.gear || '')}</p>`)}</div>
     <h2 style="font-size:20px;font-weight:700;letter-spacing:-0.01em;margin-top:30px">팀 의견 ${cm.length}</h2>
     <div id="comments">${cm.length ? C[id].comments.map(x => `<div class="comment"><span class="av">${x[0]}</span><div><b>${x[1]}</b><small>· ${x[2]}</small><p>${esc(x[3])}</p></div></div>`).join('') + mine.map(x => `<div class="comment me"><span class="av">나</span><div><b>김민지 (나)</b><small>· ${x.t}</small><p>${esc(x.x)}</p></div></div>`).join('') : `<p class="meta" style="padding:12px 0">아직 의견이 없어요. 첫 의견을 남겨 보세요.</p>`}</div></div>
   <button class="next" data-go="#/candidate/${nextId}?b=${bid}"><span class="ph" ${bg(C[nextId].img)}></span><span style="flex:1"><small>NEXT · ${(pos+1) % b.cands.length + 1} / ${b.cands.length}</small><b>${esc(C[nextId].title)}</b></span>${I.chev}</button>
@@ -304,7 +305,7 @@ R.edit = (bid) => {
   return `<section class="screen" style="padding-bottom:130px">
   <div class="topbar"><button class="back-link" data-back="#/board/${bid}">${I.back}작업 보드</button></div>
   <div class="pad"><p class="eyebrow">Final edit</p><h1 class="serif h1" style="margin:4px 0 6px">최종안 편집</h1><p class="sub" style="margin-bottom:22px">최종 후보 ${b.sel.length} / ${MAX}장 · 이 순서대로 브리프에 들어가요</p></div>
-  ${b.sel.map((id, i) => `<div class="fcard" id="fc-${id}"><div class="top"><div class="ph" ${bg(C[id].img)}></div><div class="info"><p class="no">${String(i+1).padStart(2,'0')}</p><p class="ttl">${esc(C[id].title)}</p><p class="meta">${esc(C[id].light.split('·')[0])}</p></div>
+  ${b.sel.map((id, i) => `<div class="fcard" id="fc-${id}"><div class="top"><div class="ph" ${bg(C[id].img)}></div><div class="info"><p class="no">${String(i+1).padStart(2,'0')}</p><p class="ttl">${esc(C[id].title)}</p><p class="meta">${esc(C[id].pinPhoto ? '핀에서 가져온 사진' : C[id].light.split('·')[0])}</p></div>
     <button class="round" data-act="move" data-b="${bid}" data-i="${i}" data-d="-1" ${i===0?'disabled':''} aria-label="위로">${I.up}</button><button class="round" data-act="move" data-b="${bid}" data-i="${i}" data-d="1" ${i===b.sel.length-1?'disabled':''} aria-label="아래로">${I.down}</button></div>
     <label class="label" style="margin:14px 0 0;color:var(--sub)" for="n-${id}">촬영 참고 요소</label><input class="field note" id="n-${id}" data-id="${id}" value="${esc(S.notes[id]||'')}" placeholder="예: 가죽 광택이 살도록 사선 조명" /><p class="helper err" id="e-${id}" hidden>촬영 참고 요소를 입력해 주세요.</p></div>`).join('')}
   <button class="dashed" data-go="#/board/${bid}">${I.plus} 작업 보드에서 최종 후보 더 고르기</button></section>
@@ -320,7 +321,7 @@ R.share = (bid, q) => {
     <div class="inner"><p class="eyebrow" style="color:${S.theme==='dark'?'#D7FF3A':'#F4E6D9'}">${preview ? 'Preview · 발행 전 미리보기' : team ? 'Shot brief · 촬영팀 공유본' : 'Shot brief · ver ' + (b.ver||1)}</p><h1 class="serif" style="font-size:40px;margin:6px 0 12px">${esc(b.title)}</h1>
       <div style="display:flex;gap:8px"><span class="chip-glass">${esc(b.date.split('·')[0])}</span><span class="chip-glass">이미지 ${b.sel.length}장</span></div></div></div>
   <div style="height:24px"></div>
-  ${b.sel.map((id, i) => `<div class="shot"><div class="ph" ${bg(C[id].img)}><span class="no">${String(i+1).padStart(2,'0')}</span></div><h3>${esc(C[id].title)}</h3><p class="note">${esc(S.notes[id]||'참고 요소 없음')}</p><a class="link" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent(C[id].title)}" target="_blank" rel="noopener" style="margin-top:4px">원본 핀 열기 ${I.ext}</a></div>`).join('')}
+  ${b.sel.map((id, i) => `<div class="shot"><div class="ph" ${bg(C[id].img)}><span class="no">${String(i+1).padStart(2,'0')}</span></div><h3>${esc(C[id].title)}</h3><p class="note">${esc(S.notes[id]||'참고 요소 없음')}</p><a class="link" href="${C[id].pin || 'https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(C[id].title)}" target="_blank" rel="noopener" style="margin-top:4px">원본 핀 열기 ${I.ext}</a></div>`).join('')}
   </section>
   <div class="bar">${preview ? `<button class="btn ghost" style="flex:none;width:130px" data-go="#/edit/${bid}">수정하기</button><button class="btn" style="flex:1" data-act="publish" data-b="${bid}">${I.send}발행하기</button>`
     : team ? `<button class="btn block" data-go="#/welcome">샷브리프로 브리프 만들기</button>`
@@ -329,10 +330,11 @@ R.share = (bid, q) => {
 
 let favFilter = 'all';
 R.favorites = () => {
-  const ids = S.favs.filter(id => favFilter === 'all' || S.boards[favFilter].cands.includes(id));
+  const favs = S.favs.filter(id => C[id] && boardOf(id));
+  const ids = favs.filter(id => favFilter === 'all' || S.boards[favFilter].cands.includes(id));
   return `<section class="screen" style="padding-bottom:110px">
-  <div class="pad" style="padding-top:64px"><p class="eyebrow">Favorites</p><h1 class="serif h1" style="margin:4px 0 6px">즐겨찾기</h1><p class="sub" style="margin-bottom:18px">다시 볼 사진 ${S.favs.length}장 · 공유본에는 최종 후보만 들어가요</p></div>
-  ${S.favs.length ? `<div class="chips" style="margin-bottom:18px"><button class="chip ${favFilter==='all'?'on':''}" data-act="favFilter" data-f="all">전체 ${S.favs.length}</button>${Object.entries(S.boards).map(([k,x]) => { const n = S.favs.filter(i => x.cands.includes(i)).length; return n ? `<button class="chip ${favFilter===k?'on':''}" data-act="favFilter" data-f="${k}">${esc(x.title)} ${n}</button>` : ''; }).join('')}</div>
+  <div class="pad" style="padding-top:64px"><p class="eyebrow">Favorites</p><h1 class="serif h1" style="margin:4px 0 6px">즐겨찾기</h1><p class="sub" style="margin-bottom:18px">다시 볼 사진 ${favs.length}장 · 공유본에는 최종 후보만 들어가요</p></div>
+  ${favs.length ? `<div class="chips" style="margin-bottom:18px"><button class="chip ${favFilter==='all'?'on':''}" data-act="favFilter" data-f="all">전체 ${favs.length}</button>${Object.entries(S.boards).map(([k,x]) => { const n = favs.filter(i => x.cands.includes(i)).length; return n ? `<button class="chip ${favFilter===k?'on':''}" data-act="favFilter" data-f="${k}">${esc(x.title)} ${n}</button>` : ''; }).join('')}</div>
     <div class="grid">${ids.map(id => `<div class="card" data-go="#/candidate/${id}"><div class="ph" ${bg(C[id].img)}></div>${bmBtn(id)}<p class="t">${esc(C[id].title)}</p></div>`).join('')}</div>`
   : empty(I.bookmark, '즐겨찾기가 비어 있어요', '작업 보드에서 북마크를 누르면<br>다시 볼 사진을 여기에 모아 둘 수 있어요.', `<button class="btn" data-go="#/board/blue">작업 보드로 가기</button>`)}
   </section>${tabbar('fav')}`;
@@ -362,7 +364,7 @@ R.search = () => `<section class="screen">
 const searchResults = q => {
   q = q.trim();
   const bs = Object.entries(S.boards).filter(([, b]) => !q || b.title.includes(q));
-  const cs = Object.keys(C).filter(id => !q || C[id].title.includes(q) || C[id].tags.some(t => t.includes(q)));
+  const cs = Object.keys(C).filter(id => boardOf(id) && (!q || C[id].title.includes(q) || C[id].tags.some(t => t.includes(q))));
   if (!bs.length && !cs.length) return empty(I.search, `‘${esc(q)}’ 검색 결과가 없어요`, '다른 단어로 검색하거나<br>카테고리에서 찾아보세요.', `<button class="btn" data-go="#/categories">카테고리 보기</button>`);
   return `${bs.length ? `<p class="label pad">${q ? '촬영 보드' : '모든 보드'}</p>${bs.map(([k, b]) => `<div class="listrow" data-go="#/board/${k}"><div class="ph" ${bg(b.hero)}></div><div class="t">${esc(b.title)}<small>${STATUS[b.status][0]} · 후보 ${b.cands.length}장</small></div>${I.chev}</div>`).join('')}` : ''}
     ${cs.length ? `<p class="label pad" style="margin-top:16px">${q ? '후보' : '최근 본 후보'}</p>${cs.slice(0, q ? 20 : 4).map(id => `<div class="listrow" data-go="#/candidate/${id}"><div class="ph" ${bg(C[id].img)}></div><div class="t">${esc(C[id].title)}<small>${esc(S.boards[boardOf(id)].title)} · 의견 ${allComments(id).length}</small></div>${I.chev}</div>`).join('')}` : ''}`;
@@ -392,7 +394,7 @@ R.terms = () => `<section class="screen"><div class="topbar"><button class="icon
 R.categories = () => `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/home" aria-label="뒤로">${I.back}</button></div>
   <div class="pad"><p class="eyebrow">Category</p><h1 class="serif h1" style="margin:4px 0 6px">카테고리</h1><p class="sub" style="margin-bottom:22px">촬영 요소별로 레퍼런스를 모아 볼 수 있어요.</p></div>
   <div class="cats">${CATS.map(k => `<button class="cat" data-go="#/category/${encodeURIComponent(k)}"><div class="ph" ${bg(CAT_IMG[k])}></div>${k}</button>`).join('')}</div></section>`;
-R.category = (k) => { k = decodeURIComponent(k); const ids = Object.keys(C).filter(id => C[id].tags.includes(k));
+R.category = (k) => { k = decodeURIComponent(k); const ids = Object.keys(C).filter(id => C[id].tags.includes(k) && boardOf(id));
   return `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/categories" aria-label="뒤로">${I.back}</button></div>
   <div class="pad"><p class="eyebrow">Category</p><h1 class="serif h1" style="margin:4px 0 6px">${esc(k)}</h1><p class="sub" style="margin-bottom:18px">‘${esc(k)}’ 참고 사진 ${ids.length}장</p></div>
   <div class="chips" style="margin-bottom:18px">${CATS.map(c => `<button class="chip ${c===k?'on':''}" data-go="#/category/${encodeURIComponent(c)}">${c}</button>`).join('')}</div>
@@ -580,7 +582,7 @@ function briOffline(bid, text) {
   const b = S.boards[bid];
   const rest = b.cands.filter(i => !b.sel.includes(i)).sort((x, y) => allComments(y).length - allComments(x).length).slice(0, Math.min(3, MAX - b.sel.length));
   if (/추천|골라|선택/.test(text) && rest.length) return { reply: `지금은 연결이 불안정해서 간단히 볼게요. 팀 의견이 많은 순으로 이 ${rest.length}장을 추천해요.\n${rest.map(i => '· ' + C[i].title).join('\n')}`, action: { type: 'select', ids: rest, label: `추천대로 ${rest.length}장 선택하기` } };
-  if (/참고|요소|노트/.test(text) && b.sel.length) { const n = {}; b.sel.forEach(i => n[i] = C[i].light.split('·')[0].trim() + '으로 ' + C[i].texture.split('·')[0].trim() + ' 강조'); return { reply: '최종 후보마다 촬영 참고 요소를 정리했어요.', action: { type: 'notes', notes: n, label: '참고 요소 채우기' } }; }
+  if (/참고|요소|노트/.test(text) && b.sel.length) { const n = {}; b.sel.forEach(i => n[i] = C[i].pinPhoto ? '정면 소프트라이트로 핵심 디테일 강조' : C[i].light.split('·')[0].trim() + '으로 ' + C[i].texture.split('·')[0].trim() + ' 강조'); return { reply: '최종 후보마다 촬영 참고 요소를 정리했어요.', action: { type: 'notes', notes: n, label: '참고 요소 채우기' } }; }
   return { reply: '지금은 연결이 불안정해요. 잠시 후 다시 물어봐 주세요.', action: null };
 }
 function briApply(bid, k) {
@@ -617,7 +619,7 @@ function handle(a, d, el) {
     case 'zoom': { const c = C[d.id]; const gal = c.gallery || [c.img];
       layer.innerHTML = `<div class="zoomview"><div class="zt"><span>${galIdx+1} / ${gal.length} · ${esc(c.title)}</span><button class="icon-btn" style="color:#fff" data-act="close" aria-label="닫기">${I.close}</button></div><div class="zimg" id="zimg" style="background-image:url('${IMG(gal[galIdx])}')"></div><p class="hint">탭해서 확대 · 다시 탭하면 원래 크기</p></div>`;
       requestAnimationFrame(() => layer.classList.add('open')); $('#zimg').onclick = ev => ev.currentTarget.classList.toggle('big'); break; }
-    case 'candShare': openSheet('후보 공유', `<p class="sub" style="margin-bottom:6px">이 후보를 팀에 바로 보여 줄 수 있어요.</p><button class="opt" data-act="copyCand">후보 링크 복사 ${I.copy.replace('<svg','<svg width="20" height="20"')}</button><a class="opt" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent(C[d.id].title)}" target="_blank" rel="noopener">원본 핀 열기 ${I.ext}</a><button class="opt danger" data-act="delCand" data-id="${d.id}" data-b="${bid}">이 후보 삭제 ${I.trash.replace('<svg','<svg width="20" height="20"')}</button>`); break;
+    case 'candShare': openSheet('후보 공유', `<p class="sub" style="margin-bottom:6px">이 후보를 팀에 바로 보여 줄 수 있어요.</p><button class="opt" data-act="copyCand">후보 링크 복사 ${I.copy.replace('<svg','<svg width="20" height="20"')}</button><a class="opt" href="${C[d.id].pin || 'https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(C[d.id].title)}" target="_blank" rel="noopener">원본 핀 열기 ${I.ext}</a><button class="opt danger" data-act="delCand" data-id="${d.id}" data-b="${bid}">이 후보 삭제 ${I.trash.replace('<svg','<svg width="20" height="20"')}</button>`); break;
     case 'copyCand': closeLayer(); copy(location.href); toast('후보 링크를 복사했어요'); break;
     case 'delCand': confirmDialog('이 후보를 삭제할까요?', `${esc(C[d.id].title)}이(가) 보드에서 빠지고,<br>최종 후보 목록에서도 사라져요.`, '삭제', () => { const b = S.boards[bid]; b.cands = b.cands.filter(x => x !== d.id); b.sel = b.sel.filter(x => x !== d.id); save(); toast('후보를 삭제했어요'); go('#/board/' + bid); }); break;
     case 'boardMore': { const b = S.boards[bid]; openSheet(b.title, `<button class="opt" data-act="reviewLink" data-b="${bid}">검토 링크 관리 ${I.chev}</button>${b.published ? `<button class="opt" data-go="#/share/${bid}">공유본 보기 ${I.chev}</button>` : ''}<button class="opt" data-act="toEdit" data-b="${bid}">최종안 편집 ${I.chev}</button><button class="opt" data-go="#/home">보드 목록으로 ${I.chev}</button><button class="opt danger" data-act="delBoard" data-b="${bid}">보드 삭제 ${I.trash.replace('<svg','<svg width="20" height="20"')}</button>`); break; }
