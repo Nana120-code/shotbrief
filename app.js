@@ -264,8 +264,8 @@ R.board = (bid) => {
   const emptyMsg = { all:['아직 후보가 없어요','Pinterest 핀 링크를 붙여 넣으면<br>사진과 정보를 자동으로 가져와요.', `<button class="btn" data-go="#/add/${bid}">+ 핀 링크 추가</button>`], sel:['아직 고른 최종 후보가 없어요','카드의 ‘+ 최종 후보’를 눌러<br>브리프에 넣을 사진을 골라 주세요.', ''], fav:['즐겨찾기한 후보가 없어요','북마크를 누르면 다시 볼 사진을<br>모아 둘 수 있어요.', ''], cm:['의견이 달린 후보가 없어요','검토 링크를 팀에 공유하면<br>로그인 없이 의견을 남길 수 있어요.', `<button class="btn" data-act="reviewLink" data-b="${bid}">검토 링크 만들기</button>`] }[boardTab];
   return `<section class="screen" style="padding-bottom:210px">
   <div class="hero" ${bg(b.hero)}>
-    <div class="topbar overlay" style="padding:0 4px"><button class="back-link" data-back="#/home">${I.back}보드 목록</button><div style="display:flex">
-      <button class="icon-btn" data-go="#/add/${bid}" aria-label="후보 추가">${I.plus}</button><button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button><button class="icon-btn" data-act="boardMore" data-b="${bid}" aria-label="더보기">${I.more}</button></div></div>
+    <div class="topbar overlay" style="padding:0 4px"><button class="glass-pill" data-go="#/home" aria-label="홈으로">${I.back}<span>홈</span></button><div style="display:flex">
+      <button class="icon-btn glass" data-go="#/add/${bid}" aria-label="후보 추가">${I.plus}</button><button class="icon-btn glass" data-go="#/search" aria-label="검색">${I.search}</button><button class="icon-btn glass" data-act="boardMore" data-b="${bid}" aria-label="더보기">${I.more}</button></div></div>
     <div class="inner"><div class="row">${statusTag(b.status)}${ddayTag(b)}</div><h1 class="serif">${esc(b.title)}</h1><p class="meta">${esc(b.date)}</p></div></div>
   <div class="tabs" role="tablist">${[['all','전체'],['sel','최종 후보'],['fav','즐겨찾기'],['cm','의견 있음']].map(([k,l]) => `<button role="tab" class="${boardTab===k?'on':''}" data-act="boardTab" data-t="${k}">${l} ${n[k]}</button>`).join('')}</div>
   <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px 10px 14px">

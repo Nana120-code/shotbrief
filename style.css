@@ -474,3 +474,9 @@ a.opt { text-decoration: none; color: var(--text); }
 .hero .row { gap: 6px; margin-bottom: 10px; }
 .hero .meta { margin-top: 6px; }
 .hero .meta.hstats { margin-top: 2px; opacity: .85; }
+/* Clear back affordance on photo headers */
+.glass-pill { height: 38px; margin: 3px 0 3px 12px; padding: 0 14px 0 8px; border-radius: 19px; display: inline-flex; align-items: center; gap: 2px; background: rgba(0,0,0,.42); color: #fff; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.18); font-size: 14px; font-weight: 700; position: relative; }
+.glass-pill svg { width: 20px; height: 20px; }
+.glass-pill::before { content: ""; position: absolute; inset: -4px; }
+.topbar.overlay .icon-btn.glass + .icon-btn.glass { margin-left: 2px; }
+.topbar.overlay > div:last-child { padding-right: 8px; }
