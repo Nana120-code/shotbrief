@@ -1,12 +1,15 @@
 // 브리 · ShotBrief AI shooting assistant (Vercel Function → Vercel AI Gateway)
 const MODEL = 'anthropic/claude-haiku-5.5';
-// Provider order: Gemini (free key) → Groq (free key) → Vercel AI Gateway
-function provider(req) {
-  if (process.env.GEMINI_API_KEY) return { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: process.env.GEMINI_API_KEY, models: (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-flash-lite-latest', 'gemini-flash-latest']), fast: true };
-  if (process.env.GROQ_API_KEY) return { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, models: [process.env.GROQ_MODEL || 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'] };
-  const t = process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
-  return t ? { name: 'gateway', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', key: t, models: [MODEL] } : null;
+// Providers in order: Gemini (free) → Groq (free backup) → Vercel AI Gateway
+function providers(req) {
+  const list = [];
+  if (process.env.GEMINI_API_KEY) list.push({ name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: process.env.GEMINI_API_KEY, models: (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-flash-lite-latest', 'gemini-flash-latest']), fast: true });
+  if (process.env.GROQ_API_KEY) list.push({ name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, models: [process.env.GROQ_MODEL || 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'] });
+  const t = process.env.AI_GATEWAY_API_KEY;
+  if (t) list.push({ name: 'gateway', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', key: t, models: [MODEL] });
+  return list;
 }
+const provider = req => providers(req)[0] || null;
 
 const SYSTEM = `너는 '브리'야. 촬영 레퍼런스 보드 서비스 '샷브리프'의 AI 촬영 도우미 캐릭터(필름통 모양)야.
 사용자는 포토 디렉터이고, 촬영 보드의 후보 사진 중 최대 10장을 '최종 후보'로 골라 촬영팀에 브리프로 공유해.
@@ -53,6 +56,7 @@ async function callAI(p, payload) {
 function clean(s, n) { return String(s || '').slice(0, n); }
 
 module.exports = async (req, res) => {
+  if (req.method === 'GET' && req.query && req.query.ping === '7f3k') { const out = []; for (const p of providers(req)) { const t = Date.now(); const o = await callAI(p, { max_tokens: 40, messages: [{ role: 'user', content: '조명 팁 한 줄, 한국어로' }] }); out.push({ p: p.name, ms: Date.now() - t, ok: o && o.ok, model: o && o.model, status: o && o.status, text: o && o.ok ? o.data.choices[0].message.content.slice(0, 60) : (o && o.detail || '').slice(0, 120) }); } res.status(200).json(out); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -63,10 +67,11 @@ module.exports = async (req, res) => {
     if (!messages.length || messages[messages.length - 1].role !== 'user') { res.status(400).json({ error: 'no user message' }); return; }
     const board = clean(JSON.stringify(body.board || {}), 4500);
 
-    const p = provider(req);
-    if (!p) { res.status(503).json({ error: 'AI not configured' }); return; }
-    const o = await callAI(p, { max_tokens: 500, temperature: 0.6, messages: [{ role: 'system', content: SYSTEM + '\n\n현재 보드 데이터(JSON):\n' + board }, ...messages] });
-    if (!o.ok) { res.status(502).json({ error: 'ai ' + o.status, detail: o.detail }); return; }
+    const ps = providers(req);
+    if (!ps.length) { res.status(503).json({ error: 'AI not configured' }); return; }
+    let o = null; const payload = { max_tokens: 500, temperature: 0.6, messages: [{ role: 'system', content: SYSTEM + '\n\n현재 보드 데이터(JSON):\n' + board }, ...messages] };
+    for (const p of ps) { o = await callAI(p, payload); if (o && o.ok) break; }
+    if (!o || !o.ok) { res.status(502).json({ error: 'ai ' + o.status, detail: o.detail }); return; }
     const data = o.data;
     const text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
     let out = { reply: text.trim(), action: null };
