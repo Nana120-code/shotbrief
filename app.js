@@ -317,7 +317,7 @@ R.account = () => {
   const totalSel = Object.values(S.boards).reduce((n, b) => n + b.sel.length, 0);
   return `<section class="screen" style="padding-bottom:110px">
   <div class="pad" style="padding-top:64px"><p class="eyebrow">My account</p>
-    <div style="display:flex;align-items:center;gap:14px;margin-top:14px"><div style="width:64px;height:64px;border-radius:32px;background:url('${IMG('model')}') center 15%/cover"></div><div><h1 class="serif" style="font-size:24px">김민지</h1><p class="meta">${esc(S.email || 'minji@studio.com')} · 포토 디렉터</p></div></div></div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:14px"><div style="width:64px;height:64px;border-radius:32px;background:url('${IMG('model')}') center 15%/cover"></div><div><h1 class="serif" style="font-size:24px">${esc(!S.email || S.email === 'minji@studio.com' ? '김민지' : S.email.split('@')[0])}</h1><p class="meta">${esc(S.email || 'minji@studio.com')} · 포토 디렉터</p></div></div></div>
   <div class="stats"><div><b>${Object.keys(S.boards).length}</b><small>촬영 보드</small></div><div><b>${totalSel}</b><small>최종 후보</small></div><div><b>${Object.values(S.boards).filter(b => b.published).length}</b><small>공유한 브리프</small></div></div>
   <div class="menu">
     <div>${S.theme==='dark'?I.moon:I.sun}<span class="grow">화면 테마</span><span class="seg"><button class="${S.theme==='light'?'on':''}" data-act="setTheme" data-t="light">라이트</button><button class="${S.theme==='dark'?'on':''}" data-act="setTheme" data-t="dark">다크</button></span></div>
@@ -461,8 +461,12 @@ function handle(a, d, el) {
   switch (a) {
     case 'skip': S.loggedIn = true; save(); go('#/home'); break;
     case 'welNext': if (welIdx < 2) { welIdx++; render(); } else go('#/login'); break;
-    case 'google': openSheet('Google 계정 선택', `<p class="sub" style="margin-bottom:10px">사용할 계정을 선택해 주세요.</p><button class="opt" data-act="googlePick">김민지 · minji@studio.com ${I.chev}</button><button class="opt" data-act="googlePick">다른 계정 사용 ${I.chev}</button>`); break;
-    case 'googlePick': closeLayer(); S.loggedIn = true; S.email = S.email || 'minji@studio.com'; save(); go('#/home'); toast('로그인했어요'); break;
+    case 'google': openSheet('Google 계정 선택', `<p class="sub" style="margin-bottom:10px">사용할 계정을 선택해 주세요.</p><button class="opt" data-act="googlePick" data-email="minji@studio.com"><span style="display:flex;align-items:center;gap:12px"><span class="av">김</span><span>김민지<small style="display:block;color:var(--sub);font-size:12px;font-weight:400">minji@studio.com</small></span></span>${I.chev}</button><button class="opt" data-act="googleOther"><span style="display:flex;align-items:center;gap:12px"><span class="av">${I.plus}</span>다른 계정 사용</span>${I.chev}</button>`); break;
+    case 'googleOther': openSheet('다른 Google 계정', `<p class="sub" style="margin-bottom:16px">로그인할 Google 계정의 이메일을 입력해 주세요.</p><form id="gForm" novalidate><label class="label" for="gEmail">이메일</label><input class="field" id="gEmail" type="email" placeholder="name@gmail.com" autocomplete="email" /><p class="helper" id="gHelp">이 계정으로 샷브리프에 로그인해요.</p><button class="btn block" style="margin-top:16px" type="submit">Google로 계속하기</button></form><button class="text-btn" style="width:100%" data-act="google">← 계정 목록으로</button>`);
+      setTimeout(() => { const f = $('#gForm'); if (!f) return; $('#gEmail').focus(); $('#gEmail').oninput = () => { $('#gEmail').classList.remove('err'); $('#gHelp').classList.remove('err'); $('#gHelp').textContent = '이 계정으로 샷브리프에 로그인해요.'; };
+        f.onsubmit = ev => { ev.preventDefault(); const v = $('#gEmail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('#gEmail').classList.add('err'); const h = $('#gHelp'); h.classList.add('err'); h.textContent = v ? '이메일 형식을 확인해 주세요. 예: name@gmail.com' : '이메일을 입력해 주세요.'; return; }
+          closeLayer(); S.loggedIn = true; S.email = v; save(); go('#/home'); toast(`${v} 계정으로 로그인했어요`); }; }, 350); break;
+    case 'googlePick': closeLayer(); S.loggedIn = true; S.email = d.email || 'minji@studio.com'; save(); go('#/home'); toast('로그인했어요'); break;
     case 'verify': S.loggedIn = true; save(); go('#/home'); toast('로그인했어요'); break;
     case 'resend': toast('로그인 메일을 다시 보냈어요'); break;
     case 'homeFilter': homeFilter = d.f; render(); break;
