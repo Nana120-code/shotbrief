@@ -223,7 +223,7 @@ R.home = () => {
   const others = Object.entries(S.boards).filter(([k]) => k !== 'blue' && (homeFilter === 'all' || S.boards[k].status === homeFilter));
   const counts = s => Object.values(S.boards).filter(x => s === 'all' || x.status === s).length;
   const opinions = b.cands.reduce((n, id) => n + allComments(id).length, 0);
-  return `<section class="screen" style="padding-bottom:180px">
+  return `<section class="screen" style="padding-bottom:120px">
   <div class="hero tall slides">${HERO_SLIDES.map((k, i) => `<div class="slide ${i === heroIdx ? 'on' : ''}" ${bg(k)}></div>`).join('')}
     <div class="slide-dots" aria-hidden="true">${HERO_SLIDES.map((_, i) => `<i class="${i === heroIdx ? 'on' : ''}"></i>`).join('')}</div>
     <div class="topbar overlay" style="padding:0 8px 0 20px"><b style="letter-spacing:.3em;font-size:13px">SHOTBRIEF</b><div style="display:flex">
@@ -232,7 +232,7 @@ R.home = () => {
       <button class="icon-btn" data-go="#/new" aria-label="새 보드">${I.plus}</button></div></div>
     <div class="inner"><div class="row">${statusTag(b.status)} <span>${b.date}${dday(b)}</span></div>
       <h1 class="serif">${esc(b.title)}</h1><p class="meta">후보 ${b.cands.length}장 · 팀 의견 ${opinions}개 · 최종 ${b.sel.length}/${MAX}</p>
-      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" style="height:46px" data-go="#/board/blue">보드 열기 ${I.arrow}</button></div></div></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn glass-btn" style="height:46px" data-act="ai" data-b="blue"><img src="img/bri.webp" alt="" />브리에게 묻기</button><button class="btn" style="height:46px" data-go="#/board/blue">보드 열기 ${I.arrow}</button></div></div></div>
   ${S.tourHidden ? '' : `<div class="tour-card" data-go="#/features"><img src="img/bri.webp" alt="" /><div><b>처음이라면, 기능 둘러보기</b><small>6가지 핵심 기능을 1분 만에 살펴봐요</small></div><button class="icon-btn" data-act="hideTour" aria-label="닫기">${I.close}</button></div>`}
   <div class="section"><div class="section-head"><div><p class="eyebrow">All boards</p><h2 class="serif h2" style="margin-top:4px">다른 보드</h2></div><button class="text-btn" style="padding:0" data-go="#/categories">카테고리 ›</button></div>
     <div class="chips" style="margin-bottom:14px">${[['all','전체'],['progress','진행'],['review','검토'],['done','발행'],['draft','초안']].map(([k,l]) => `<button class="chip ${homeFilter===k?'on':''}" data-act="homeFilter" data-f="${k}">${l} ${counts(k)}</button>`).join('')}</div>
@@ -242,7 +242,7 @@ R.home = () => {
     <button class="todo" data-go="#/candidate/leather"><span class="n">${allComments('leather').length}</span><span><b>팀 의견에 답해 주세요</b><small>카라멜 가죽 가방 · 포토그래퍼</small></span></button>
     ${(() => { const L = soonLink(); if (!L) return ''; const [k, x] = L; return `<button class="todo" data-act="reviewLink" data-b="${k}"><span class="n">${x.days}일</span><span><b>${x.days <= 3 ? '검토 링크가 곧 만료돼요' : `검토 링크가 ${x.days}일 남았어요`}</b><small>${esc(x.title)} · 연장하거나 새로 만들 수 있어요</small></span></button>`; })()}
     <button class="todo" data-go="#/board/blue"><span class="n">${MAX - b.sel.length}</span><span><b>최종 후보를 ${MAX - b.sel.length}장 더 골라 주세요</b><small>블루 룩 촬영 · ${b.sel.length} / ${MAX}장 선택</small></span></button></div>
-  </section><button class="ai-bubble home" data-act="ai" data-b="blue" aria-label="AI 도우미 브리에게 묻기"><img src="img/bri.webp" alt="" /><span>브리에게 묻기</span></button>${tabbar('home')}`;
+  </section>${tabbar('home')}`;
 };
 
 let boardTab = 'all', boardView = 'grid', boardSort = 'recent';
