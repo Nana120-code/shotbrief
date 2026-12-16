@@ -64,7 +64,7 @@ const C = {
 };
 const B0 = {
   blue:    { title:'블루 룩 촬영', status:'progress', date:'12월 29일 촬영 · 팀원 3명', shoot:'2026-12-29', hero:'model', cands:['fabric','leather','studio','buckle','jacket','flatlay','diffuse','watch','denimshirt','window','strap'], sel:['fabric'], days:6 },
-  caramel: { title:'캐러멜 백 클로즈업', status:'review', date:'12월 23일 촬영 · 팀원 3명', shoot:'2026-12-23', hero:'board-caramel', cands:['leather','strap','watch','buckle'], sel:[], days:2 },
+  caramel: { title:'캐러멜 백 클로즈업', status:'review', date:'12월 23일 촬영 · 팀원 3명', shoot:'2026-12-23', hero:'leather', cands:['leather','strap','watch','buckle'], sel:[], days:2 },
   winter:  { title:'윈터 데님 룩북', status:'done', date:'12월 8일 촬영 · 버전 2 발행', hero:'board-winter', cands:['denimshirt','jacket','flatlay','window'], sel:['denimshirt','jacket','flatlay','window'], published:true, ver:2 },
   studio:  { title:'스튜디오 조명 테스트', status:'draft', date:'촬영일 미정 · 나 혼자', hero:'board-studio', cands:['studio','diffuse','window'], sel:[] },
 };
@@ -91,6 +91,7 @@ try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}'));
 { const F = fresh(); ['boards', 'notes', 'my', 'notifPrefs'].forEach(k => { if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = F[k]; }); if (!Array.isArray(S.favs)) S.favs = F.favs; if (!S.boards.blue) S.boards.blue = F.boards.blue; }
 if (S.extra) Object.keys(S.extra).forEach(addExtra);
 if (S.boards.winter && !S.boards.winter.ver) S.boards.winter.ver = 2;
+if (S.boards.caramel && S.boards.caramel.hero === 'board-caramel') S.boards.caramel.hero = 'leather';
 ['denimshirt','jacket','flatlay','window'].forEach(k => { if (!S.notes[k]) S.notes[k] = fresh().notes[k]; });
 ['blue', 'caramel', 'winter'].forEach(k => { const b = S.boards[k]; if (b && /^11월/.test(b.date)) { b.date = B0[k].date; b.shoot = B0[k].shoot; } });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -232,7 +233,7 @@ R.home = () => {
       <button class="icon-btn" data-go="#/new" aria-label="새 보드">${I.plus}</button></div></div>
     <div class="inner"><div class="row">${statusTag(b.status)} <span>${b.date}${dday(b)}</span></div>
       <h1 class="serif">${esc(b.title)}</h1><p class="meta">후보 ${b.cands.length}장 · 팀 의견 ${opinions}개 · 최종 ${b.sel.length}/${MAX}</p>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn glass-btn" style="height:46px" data-act="ai" data-b="blue"><img src="img/bri.webp" alt="" />브리에게 묻기</button><button class="btn" style="height:46px" data-go="#/board/blue">보드 열기 ${I.arrow}</button></div></div></div>
+      <div class="hero-actions"><button class="btn" data-go="#/board/blue">보드 열기 ${I.arrow}</button><button class="btn glass-btn" data-act="ai" data-b="blue"><img src="img/bri.webp" alt="" />브리에게 묻기</button></div></div></div>
   ${S.tourHidden ? '' : `<div class="tour-card" data-go="#/features"><img src="img/bri.webp" alt="" /><div><b>처음이라면, 기능 둘러보기</b><small>6가지 핵심 기능을 1분 만에 살펴봐요</small></div><button class="icon-btn" data-act="hideTour" aria-label="닫기">${I.close}</button></div>`}
   <div class="section"><div class="section-head"><div><p class="eyebrow">All boards</p><h2 class="serif h2" style="margin-top:4px">다른 보드</h2></div><button class="text-btn" style="padding:0" data-go="#/categories">카테고리 ›</button></div>
     <div class="chips" style="margin-bottom:14px">${[['all','전체'],['progress','진행'],['review','검토'],['done','발행'],['draft','초안']].map(([k,l]) => `<button class="chip ${homeFilter===k?'on':''}" data-act="homeFilter" data-f="${k}">${l} ${counts(k)}</button>`).join('')}</div>

@@ -456,3 +456,10 @@ a.opt { text-decoration: none; color: var(--text); }
 .fcard .round::before { content: ""; position: absolute; inset: -2px; }
 .palette { gap: 6px; }
 .theme-toggle { transition: opacity .25s, transform .25s; } .theme-toggle.away { opacity: 0; transform: translate(-50%, -12px); pointer-events: none; }
+/* Home hero: one left-aligned stack — status → title → meta → actions */
+.hero.tall .inner { bottom: 24px; }
+.hero.tall h1 { margin-top: 2px; }
+.hero.tall .meta { margin-top: 6px; }
+.hero-actions { display: flex; gap: 8px; margin-top: 18px; }
+.hero-actions .btn { height: 46px; flex: 1; }
+.hero-actions .btn:first-child { flex: 1.15; }
