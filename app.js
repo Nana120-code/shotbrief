@@ -314,7 +314,7 @@ R.share = (bid, q) => {
   const b = S.boards[bid]; if (!b) return R.notfound();
   const preview = q.preview === '1', team = q.team === '1';
   return `<section class="screen" style="padding-bottom:130px">
-  <div class="hero" style="height:350px" ${bg(b.hero)}>
+  <div class="hero share-hero" ${bg(b.hero)}>
     <div class="topbar overlay" style="padding:0 6px">${team ? '<span></span>' : `<button class="icon-btn" data-back="${preview ? '#/edit/'+bid : '#/board/'+bid}" aria-label="뒤로">${I.back}</button>`}${team || preview ? '<span></span>' : `<button class="icon-btn" data-act="shareSheet" data-b="${bid}" aria-label="공유">${I.send}</button>`}</div>
     <div class="inner"><p class="eyebrow" style="color:${S.theme==='dark'?'#D7FF3A':'#F4E6D9'}">${preview ? 'Preview · 발행 전 미리보기' : team ? 'Shot brief · 촬영팀 공유본' : 'Shot brief · ver ' + (b.ver||1)}</p><h1 class="serif" style="font-size:40px;margin:6px 0 12px">${esc(b.title)}</h1>
       <div style="display:flex;gap:8px"><span class="chip-glass">${esc(b.date.split('·')[0])}</span><span class="chip-glass">이미지 ${b.sel.length}장</span></div></div></div>
@@ -418,7 +418,8 @@ let lastRoute = '';
 function render() {
   const [fn, args, name] = parse();
   const authFree = ['splash','welcome','login','login-sent','terms'];
-  if (!S.loggedIn && !authFree.includes(name)) { go('#/welcome'); return; }
+  const teamView = name === 'share' && /[?&]team=1/.test(location.hash);
+  if (!S.loggedIn && !authFree.includes(name) && !teamView) { go('#/welcome'); return; }
   const prevScroll = name === lastRoute ? (app.querySelector('.screen')||{}).scrollTop : 0;
   app.innerHTML = fn(...args);
   const sc = app.querySelector('.screen'); if (sc && prevScroll) { sc.style.animation = 'none'; sc.scrollTop = prevScroll; }

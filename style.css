@@ -351,3 +351,12 @@ a { color: inherit; }
 .sheet .hd h3.serif, .bri-head h3.serif { font-family: "Noto Sans KR", system-ui, sans-serif; font-weight: 700; letter-spacing: -0.01em; font-size: 19px; }
 .shot h3, .fcard .ttl, .dialog h3 { font-family: "Noto Sans KR", system-ui, sans-serif; font-weight: 700; letter-spacing: -0.01em; }
 .hero .row, .hero .meta, .hero h1 { text-shadow: 0 1px 10px rgba(0,0,0,.35); }
+.share-hero { height: 350px; }
+/* Korean line breaking: wrap at word boundaries, never mid-word */
+body { word-break: keep-all; overflow-wrap: anywhere; }
+.pill, .chip, .tag, .btn, .text-btn, .seg button { white-space: nowrap; }
+/* Floating 브리: round icon button, like the Figma float */
+.ai-bubble { width: 64px; height: 64px; padding: 0; border-radius: 32px; justify-content: center; }
+.ai-bubble span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ai-bubble img { width: 52px; height: 52px; }
+.ai-bubble::after { content: "AI"; position: absolute; top: -4px; right: -4px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
