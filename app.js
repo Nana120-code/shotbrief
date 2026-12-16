@@ -88,7 +88,8 @@ const app = $('#app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const bg = k => `style="background-image:url('${IMG(k)}')"`;
 const go = (h) => { location.hash = h; };
-const back = (fallback) => { if (history.length > 1 && sessionStorage.getItem('sb-nav')) history.back(); else go(fallback); };
+const navStack = [];
+const back = (fallback) => { if (navStack.length > 1) { navStack.pop(); const prev = navStack.pop(); go(prev); } else go(fallback); };
 const allComments = id => [...C[id].comments, ...(S.my[id] || [])];
 const boardOf = id => Object.keys(S.boards).find(b => S.boards[b].cands.includes(id)) || 'blue';
 let toastT;
@@ -293,6 +294,7 @@ R.add = (bid) => `<section class="screen">
 
 R.edit = (bid) => {
   const b = S.boards[bid]; if (!b) return R.notfound();
+  if (!b.sel.length) return `<section class="screen"><div class="topbar"><button class="back-link" data-back="#/board/${bid}">${I.back}작업 보드</button></div><div class="pad"><p class="eyebrow">Final edit</p><h1 class="serif h1" style="margin:4px 0 18px">최종안 편집</h1></div>${empty(I.check, '아직 고른 최종 후보가 없어요', '작업 보드에서 ‘+ 최종 후보’를 눌러<br>브리프에 넣을 사진을 골라 주세요.', `<button class="btn" data-go="#/board/${bid}">작업 보드로 가기</button>`)}</section>`;
   return `<section class="screen" style="padding-bottom:130px">
   <div class="topbar"><button class="back-link" data-back="#/board/${bid}">${I.back}작업 보드</button></div>
   <div class="pad"><p class="eyebrow">Final edit</p><h1 class="serif h1" style="margin:4px 0 6px">최종안 편집</h1><p class="sub" style="margin-bottom:22px">최종 후보 ${b.sel.length} / ${MAX}장 · 이 순서대로 브리프에 들어가요</p></div>
@@ -334,7 +336,7 @@ R.account = () => {
   const totalSel = Object.values(S.boards).reduce((n, b) => n + b.sel.length, 0);
   return `<section class="screen" style="padding-bottom:110px">
   <div class="pad" style="padding-top:64px"><p class="eyebrow">My account</p>
-    <div style="display:flex;align-items:center;gap:14px;margin-top:14px"><div style="width:64px;height:64px;border-radius:32px;background:url('${IMG('model')}') center 15%/cover"></div><div><h1 class="serif" style="font-size:24px">${esc(!S.email || S.email === 'minji@studio.com' ? '김민지' : S.email.split('@')[0])}</h1><p class="meta">${esc(S.email || 'minji@studio.com')} · 포토 디렉터</p></div></div></div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:14px"><div style="width:64px;height:64px;border-radius:32px;background:url('${IMG('model')}') center 15%/cover"></div><div><h1 class="serif" style="font-size:24px">${esc(S.name || (!S.email || S.email === 'minji@studio.com' ? '김민지' : S.email.split('@')[0]))}</h1><p class="meta">${esc(S.email || 'minji@studio.com')} · ${esc(S.role || '포토 디렉터')}</p></div><button class="pill" style="margin-left:auto" data-act="profile">편집</button></div></div>
   <div class="stats"><div><b>${Object.keys(S.boards).length}</b><small>촬영 보드</small></div><div><b>${totalSel}</b><small>최종 후보</small></div><div><b>${Object.values(S.boards).filter(b => b.published).length}</b><small>공유한 브리프</small></div></div>
   <div class="menu">
     <div>${S.theme==='dark'?I.moon:I.sun}<span class="grow">화면 테마</span><span class="seg"><button class="${S.theme==='light'?'on':''}" data-act="setTheme" data-t="light">라이트</button><button class="${S.theme==='dark'?'on':''}" data-act="setTheme" data-t="dark">다크</button></span></div>
@@ -419,7 +421,8 @@ function render() {
   tt.classList.toggle('hidden', name === 'splash');
   after(name, args);
 }
-window.addEventListener('hashchange', () => { sessionStorage.setItem('sb-nav', '1'); closeLayer(); render(); });
+const pushNav = () => { const h = location.hash || '#/splash'; if (navStack[navStack.length - 1] !== h) navStack.push(h); if (navStack.length > 50) navStack.shift(); };
+window.addEventListener('hashchange', () => { pushNav(); closeLayer(); render(); });
 
 /* ---------- per-screen wiring ---------- */
 function after(name, args) {
@@ -485,7 +488,7 @@ app.addEventListener('click', e => {
   const act = e.target.closest('[data-act]');
   if (act) { e.stopPropagation(); e.preventDefault(); handle(act.dataset.act, act.dataset, act); return; }
   const bk = e.target.closest('[data-back]'); if (bk) { back(bk.dataset.back); return; }
-  const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go);
+  const g = e.target.closest('[data-go]'); if (g) { if (g.closest('.tabbar') && g.classList.contains('on')) { const sc = app.querySelector('.screen'); if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' }); return; } go(g.dataset.go); }
 });
 layer.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { closeLayer(); go(g.dataset.go); return; } const a = e.target.closest('[data-act]:not([data-act="close"])'); if (a) handle(a.dataset.act, a.dataset, a); });
 
@@ -617,14 +620,23 @@ function handle(a, d, el) {
     case 'team': openSheet('팀 관리', `${[['포','포토그래퍼','park@studio.com'],['스','스타일리스트','lee@studio.com'],['나','김민지 (나)','minji@studio.com']].map(([a,n,m]) => `<div class="comment"><span class="av">${a}</span><div><b>${n}</b><p class="meta">${m}</p></div></div>`).join('')}<form id="invite" style="display:flex;gap:8px;margin-top:12px"><input class="field" style="height:48px" type="email" id="invEmail" placeholder="팀원 이메일" /><button class="btn" style="height:48px">초대</button></form>`);
       setTimeout(() => { const f = $('#invite'); if (f) f.onsubmit = ev => { ev.preventDefault(); const v = $('#invEmail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('#invEmail').classList.add('err'); return; } closeLayer(); toast(`${v}에게 초대를 보냈어요`); }; }, 50); break;
     case 'links': openSheet('공유 링크 관리', Object.entries(S.boards).map(([k, b]) => `<button class="opt" data-act="reviewLink" data-b="${k}">${esc(b.title)}<span class="meta">${b.published ? '결과 링크 · ' : ''}${b.linkClosed ? '검토 종료' : '검토 ' + (b.days || 7) + '일'}</span></button>`).join('')); break;
+    case 'profile': openSheet('프로필 편집', `<form id="pf" novalidate><label class="label" for="pfName">이름</label><input class="field" id="pfName" maxlength="12" value="${esc(S.name || (!S.email || S.email === 'minji@studio.com' ? '김민지' : S.email.split('@')[0]))}" /><p class="helper" id="pfHelp">팀원에게 보이는 이름이에요.</p>
+      <label class="label" for="pfRole" style="margin-top:16px">역할</label><input class="field" id="pfRole" maxlength="16" value="${esc(S.role || '포토 디렉터')}" />
+      <button class="btn block" style="margin-top:22px" type="submit">저장하기</button></form><button class="text-btn" style="width:100%;color:var(--danger);margin-top:6px" data-act="delAccount">계정 삭제</button>`);
+      setTimeout(() => { const f = $('#pf'); if (f) f.onsubmit = ev => { ev.preventDefault(); const n = $('#pfName').value.trim(); if (!n) { $('#pfName').classList.add('err'); const h = $('#pfHelp'); h.classList.add('err'); h.textContent = '이름을 입력해 주세요.'; return; } S.name = n; S.role = $('#pfRole').value.trim() || '포토 디렉터'; save(); closeLayer(); render(); toast('프로필을 저장했어요'); }; }, 50); break;
+    case 'delAccount': confirmDialog('계정을 삭제할까요?', '모든 보드, 최종 후보, 의견이 삭제되고<br>되돌릴 수 없어요.', '계정 삭제', () => { const t = S.theme; S = fresh(); S.theme = t; save(); welIdx = 0; go('#/welcome'); setTimeout(() => toast('계정을 삭제했어요'), 300); }); break;
     case 'logout': confirmDialog('로그아웃할까요?', '다시 로그인하면 보드와 즐겨찾기를<br>그대로 볼 수 있어요.', '로그아웃', () => { S.loggedIn = false; save(); welIdx = 0; go('#/welcome'); }); break;
     case 'reset': confirmDialog('데모 데이터를 초기화할까요?', '보드, 최종 후보, 의견, 즐겨찾기가<br>처음 상태로 돌아가요.', '초기화', () => { const t = S.theme; S = fresh(); S.theme = t; S.loggedIn = true; save(); toast('처음 상태로 돌렸어요'); go('#/home'); }); break;
   }
 }
-function copy(text) { try { navigator.clipboard.writeText(text); } catch (e) {} }
+function copy(text) {
+  const fallback = () => { try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } catch (e) {} };
+  try { navigator.clipboard.writeText(text).catch(fallback); } catch (e) { fallback(); }
+}
 
 /* ---------- boot ---------- */
 applyTheme();
 if (!location.hash) location.replace('#/splash');
+pushNav();
 render();
 })();
