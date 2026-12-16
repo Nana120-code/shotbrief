@@ -2,10 +2,10 @@
 const MODEL = 'anthropic/claude-haiku-5.5';
 // Provider order: Gemini (free key) → Groq (free key) → Vercel AI Gateway
 function provider(req) {
-  if (process.env.GEMINI_API_KEY) return { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL || 'gemini-flash-latest' };
-  if (process.env.GROQ_API_KEY) return { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile' };
+  if (process.env.GEMINI_API_KEY) return { name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: process.env.GEMINI_API_KEY, models: (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']) };
+  if (process.env.GROQ_API_KEY) return { name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, models: [process.env.GROQ_MODEL || 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'] };
   const t = process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
-  return t ? { name: 'gateway', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', key: t, model: MODEL } : null;
+  return t ? { name: 'gateway', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', key: t, models: [MODEL] } : null;
 }
 
 const SYSTEM = `너는 '브리'야. 촬영 레퍼런스 보드 서비스 '샷브리프'의 AI 촬영 도우미 캐릭터(필름통 모양)야.
@@ -20,13 +20,24 @@ const SYSTEM = `너는 '브리'야. 촬영 레퍼런스 보드 서비스 '샷브
 - 참고 요소 작성: {"type":"notes","notes":{"후보id":"참고 요소 한 줄"},"label":"버튼 문구"}  (선택된 후보만)
 id는 반드시 보드 데이터에 있는 id만 써.`;
 
+// Try each model in turn; move on when one is busy, rate-limited or missing.
+async function callAI(p, payload) {
+  let last = null;
+  for (const model of p.models) {
+    const r = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` }, body: JSON.stringify(Object.assign({ model }, payload)) });
+    if (r.ok) return { ok: true, data: await r.json(), model };
+    last = { ok: false, status: r.status, detail: (await r.text()).slice(0, 300), model };
+    if (![429, 500, 502, 503, 404].includes(r.status)) break;
+  }
+  return last;
+}
+
 function clean(s, n) { return String(s || '').slice(0, n); }
 
 module.exports = async (req, res) => {
   if (req.method === 'GET' && req.query && req.query.diag === '7f3k') {
-    const p = provider(req); let st = null, detail = '';
-    if (p) { const r = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` }, body: JSON.stringify({ model: p.model, max_tokens: 20, messages: [{ role: 'user', content: '안녕' }] }) }); st = r.status; detail = (await r.text()).slice(0, 300); }
-    res.status(200).json({ provider: p && p.name, model: p && p.model, st, detail }); return;
+    const p = provider(req); const o = p ? await callAI(p, { max_tokens: 20, messages: [{ role: 'user', content: '안녕' }] }) : null;
+    res.status(200).json({ provider: p && p.name, ok: o && o.ok, model: o && o.model, status: o && o.status, detail: o && (o.ok ? JSON.stringify(o.data.choices[0].message).slice(0, 200) : o.detail) }); return;
   }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
@@ -40,17 +51,9 @@ module.exports = async (req, res) => {
 
     const p = provider(req);
     if (!p) { res.status(503).json({ error: 'AI not configured' }); return; }
-
-    const r = await fetch(p.url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` },
-      body: JSON.stringify({
-        model: p.model, max_tokens: 900, temperature: 0.6,
-        messages: [{ role: 'system', content: SYSTEM + '\n\n현재 보드 데이터(JSON):\n' + board }, ...messages],
-      }),
-    });
-    if (!r.ok) { const t = await r.text(); res.status(502).json({ error: 'gateway ' + r.status, detail: t.slice(0, 300) }); return; }
-    const data = await r.json();
+    const o = await callAI(p, { max_tokens: 900, temperature: 0.6, messages: [{ role: 'system', content: SYSTEM + '\n\n현재 보드 데이터(JSON):\n' + board }, ...messages] });
+    if (!o.ok) { res.status(502).json({ error: 'ai ' + o.status, detail: o.detail }); return; }
+    const data = o.data;
     const text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
     let out = { reply: text.trim(), action: null };
     const m = text.match(/\{[\s\S]*\}/);
