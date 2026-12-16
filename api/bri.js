@@ -4,7 +4,7 @@ const MODEL = 'anthropic/claude-haiku-5.5';
 function providers(req) {
   const list = [];
   if (process.env.GEMINI_API_KEY) list.push({ name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: process.env.GEMINI_API_KEY, models: (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-flash-lite-latest', 'gemini-flash-latest']), fast: true });
-  if (process.env.GROQ_API_KEY) list.push({ name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, models: [process.env.GROQ_MODEL || 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'] });
+  if (process.env.GROQ_API_KEY) list.push({ name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, models: [process.env.GROQ_MODEL || 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'], effort: 'low' });
   const t = process.env.AI_GATEWAY_API_KEY;
   if (t) list.push({ name: 'gateway', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', key: t, models: [MODEL] });
   return list;
@@ -27,7 +27,7 @@ id는 반드시 보드 데이터에 있는 id만 써.`;
 async function ask(p, model, payload, ms, outer) {
   const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), ms);
   if (outer) outer.signal.addEventListener('abort', () => ctrl.abort());
-  const extra = p.fast ? { reasoning_effort: 'none' } : {};
+  const extra = p.fast ? { reasoning_effort: 'none' } : p.effort ? { reasoning_effort: p.effort } : {};
   try {
     let r = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` }, body: JSON.stringify(Object.assign({ model }, extra, payload)), signal: ctrl.signal });
     if (r.status === 400 && extra.reasoning_effort) r = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` }, body: JSON.stringify(Object.assign({ model }, payload)), signal: ctrl.signal });
@@ -56,7 +56,6 @@ async function callAI(p, payload) {
 function clean(s, n) { return String(s || '').slice(0, n); }
 
 module.exports = async (req, res) => {
-  if (req.method === 'GET' && req.query && req.query.models === '7f3k') { const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` } }); const j = await r.json(); res.status(200).json((j.data || []).map(m => m.id)); return; }
   if (req.method === 'GET' && req.query && req.query.ping === '7f3k') { const out = []; for (const p of providers(req)) { const t = Date.now(); const o = await callAI(p, { max_tokens: 40, messages: [{ role: 'user', content: '조명 팁 한 줄, 한국어로' }] }); out.push({ p: p.name, ms: Date.now() - t, ok: o && o.ok, model: o && o.model, status: o && o.status, text: o && o.ok ? o.data.choices[0].message.content.slice(0, 60) : (o && o.detail || '').slice(0, 120) }); } res.status(200).json(out); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {

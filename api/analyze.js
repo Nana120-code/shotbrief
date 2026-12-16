@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
       try {
         const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 15000);
         const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.GROQ_API_KEY}` }, signal: ctrl.signal,
-          body: JSON.stringify({ model: 'meta-llama/llama-4-scout-17b-16e-instruct', max_tokens: 700, temperature: 0.3, messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: `data:${mime};base64,${b64}` } }] }] }) });
+          body: JSON.stringify({ model: 'qwen/qwen3.8-27b', max_tokens: 700, temperature: 0.3, messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: `data:${mime};base64,${b64}` } }] }] }) });
         clearTimeout(tm);
         if (r.ok) { const d = await r.json(); const t = d.choices[0].message.content || ''; const m = t.match(/\{[\s\S]*\}/); if (m) { res.setHeader('Cache-Control', 's-maxage=604800'); res.status(200).json(JSON.parse(m[0])); return; } }
         tries.push('groq:' + r.status);
