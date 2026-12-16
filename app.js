@@ -262,7 +262,7 @@ R.board = (bid) => {
   const card = id => `<div class="card ${b.sel.includes(id)?'sel':''}" data-go="#/candidate/${id}?b=${bid}"><div class="ph" ${bg(C[id].img)}></div>${bmBtn(id)}<p class="t">${esc(C[id].title)}</p><div class="row">${finalPill(bid, id)}${allComments(id).length ? `<span class="cm">${I.comment}${allComments(id).length}</span>` : ''}</div></div>`;
   const row = id => `<div class="listrow" data-go="#/candidate/${id}?b=${bid}"><div class="ph" ${bg(C[id].img)}></div><div class="t">${esc(C[id].title)}<small>${allComments(id).length ? `의견 ${allComments(id).length}` : '아직 의견 없음'}</small></div>${finalPill(bid, id)}</div>`;
   const emptyMsg = { all:['아직 후보가 없어요','Pinterest 핀 링크를 붙여 넣으면<br>사진과 정보를 자동으로 가져와요.', `<button class="btn" data-go="#/add/${bid}">+ 핀 링크 추가</button>`], sel:['아직 고른 최종 후보가 없어요','카드의 ‘+ 최종 후보’를 눌러<br>브리프에 넣을 사진을 골라 주세요.', ''], fav:['즐겨찾기한 후보가 없어요','북마크를 누르면 다시 볼 사진을<br>모아 둘 수 있어요.', ''], cm:['의견이 달린 후보가 없어요','검토 링크를 팀에 공유하면<br>로그인 없이 의견을 남길 수 있어요.', `<button class="btn" data-act="reviewLink" data-b="${bid}">검토 링크 만들기</button>`] }[boardTab];
-  return `<section class="screen" style="padding-bottom:130px">
+  return `<section class="screen" style="padding-bottom:210px">
   <div class="hero" ${bg(b.hero)}>
     <div class="topbar overlay" style="padding:0 4px"><button class="glass-pill" data-go="#/home" aria-label="홈으로">${I.back}<span>홈</span></button><div style="display:flex">
       <button class="icon-btn glass" data-go="#/add/${bid}" aria-label="후보 추가">${I.plus}</button><button class="icon-btn glass" data-go="#/search" aria-label="검색">${I.search}</button><button class="icon-btn glass" data-act="boardMore" data-b="${bid}" aria-label="더보기">${I.more}</button></div></div>
@@ -273,8 +273,8 @@ R.board = (bid) => {
     <div style="display:flex"><button class="icon-btn" data-act="view" data-v="grid" aria-label="그리드 보기" style="${boardView==='grid'?'background:var(--surface2)':''}">${I.grid}</button><button class="icon-btn" data-act="view" data-v="list" aria-label="목록 보기" style="${boardView==='list'?'background:var(--surface2)':''}">${I.list}</button></div></div>
   ${ids.length ? (boardView === 'grid' ? `<div class="grid">${ids.map(card).join('')}</div>` : ids.map(row).join('')) : empty(I.plus, emptyMsg[0], emptyMsg[1], emptyMsg[2])}
   </section>
+  ${b.cands.length ? `<button class="ai-bubble" data-act="ai" data-b="${bid}" aria-label="AI 도우미 브리에게 묻기"><img src="img/bri.webp" alt="" /><span>브리에게 묻기</span></button>` : ''}
   <div class="bar"><div class="count" style="flex:1"><small>최종 후보</small><b id="selCount">${b.sel.length} / ${MAX}장</b></div>
-    ${b.cands.length ? `<button class="bri-btn" data-act="ai" data-b="${bid}" aria-label="AI 도우미 브리에게 묻기"><img src="img/bri.webp" alt="" /><i>AI</i></button>` : ''}
     ${b.published ? `<button class="btn" data-go="#/share/${bid}">공유본 보기 ${I.arrow}</button>` : `<button class="btn" data-act="toEdit" data-b="${bid}" ${b.sel.length ? '' : 'disabled'}>최종안 만들기 ${I.arrow}</button>`}</div>`;
 };
 
