@@ -77,7 +77,10 @@ const addExtra = id => { const e = S.extra[id]; C[id] = Object.assign({}, C[e.sr
 const analyzing = {};
 async function analyzePin(id) {
   const e = S.extra && S.extra[id]; if (!e || !e.img || e.ai || analyzing[id]) return; analyzing[id] = true;
-  try { const r = await fetch('/api/analyze?u=' + encodeURIComponent(e.img)); if (r.ok) { const j = await r.json(); if (j && (j.texture || j.light)) { e.ai = j; save(); addExtra(id); } } } catch (er) {}
+  for (let t = 0; t < 3 && !e.ai; t++) {
+    if (t) await new Promise(r => setTimeout(r, 2500 * t));
+    try { const r = await fetch('/api/analyze?u=' + encodeURIComponent(e.img)); if (r.ok) { const j = await r.json(); if (j && (j.texture || j.light)) { e.ai = j; save(); addExtra(id); } } } catch (er) {}
+  }
   analyzing[id] = false; e.aiTried = true; save(); if (location.hash.startsWith('#/candidate/' + id) || location.hash.startsWith('#/board/')) render();
 }
 /* ---------- state ---------- */
