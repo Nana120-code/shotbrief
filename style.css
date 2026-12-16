@@ -350,3 +350,4 @@ a { color: inherit; }
 /* Serif only for large titles (24px+); small headings use bold sans */
 .sheet .hd h3.serif, .bri-head h3.serif { font-family: "Noto Sans KR", system-ui, sans-serif; font-weight: 700; letter-spacing: -0.01em; font-size: 19px; }
 .shot h3, .fcard .ttl, .dialog h3 { font-family: "Noto Sans KR", system-ui, sans-serif; font-weight: 700; letter-spacing: -0.01em; }
+.hero .row, .hero .meta, .hero h1 { text-shadow: 0 1px 10px rgba(0,0,0,.35); }

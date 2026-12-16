@@ -63,9 +63,9 @@ const C = {
   strap:      { title:'가죽 스트랩 디테일', img:'strap', tags:['질감','소품'], tone:'카라멜 · 웜 그레이', texture:'스티치 가죽 · 린넨 배경', light:'사선 측광 · 스티치 강조', comments:[['포','포토그래퍼','3일 전','스티치에 초점 맞춰서 매크로로 찍을게요.']] },
 };
 const B0 = {
-  blue:    { title:'블루 룩 촬영', status:'progress', date:'11월 20일 촬영 · 팀원 3명', hero:'model', cands:['fabric','leather','studio','buckle','jacket','flatlay','diffuse','watch','denimshirt','window','strap'], sel:['fabric'], days:6 },
-  caramel: { title:'캐러멜 백 클로즈업', status:'review', date:'11월 14일 촬영 · 팀원 3명', hero:'board-caramel', cands:['leather','strap','watch','buckle'], sel:[], days:2 },
-  winter:  { title:'윈터 데님 룩북', status:'done', date:'11월 8일 촬영 · 버전 2 발행', hero:'board-winter', cands:['denimshirt','jacket','flatlay','window'], sel:['denimshirt','jacket','flatlay','window'], published:true },
+  blue:    { title:'블루 룩 촬영', status:'progress', date:'12월 29일 촬영 · 팀원 3명', shoot:'2026-12-29', hero:'model', cands:['fabric','leather','studio','buckle','jacket','flatlay','diffuse','watch','denimshirt','window','strap'], sel:['fabric'], days:6 },
+  caramel: { title:'캐러멜 백 클로즈업', status:'review', date:'12월 23일 촬영 · 팀원 3명', shoot:'2026-12-23', hero:'board-caramel', cands:['leather','strap','watch','buckle'], sel:[], days:2 },
+  winter:  { title:'윈터 데님 룩북', status:'done', date:'12월 8일 촬영 · 버전 2 발행', hero:'board-winter', cands:['denimshirt','jacket','flatlay','window'], sel:['denimshirt','jacket','flatlay','window'], published:true },
   studio:  { title:'스튜디오 조명 테스트', status:'draft', date:'촬영일 미정 · 나 혼자', hero:'board-studio', cands:['studio','diffuse','window'], sel:[] },
 };
 const STATUS = { progress:['진행 중',''], review:['검토 중','review'], done:['발행됨','done'], draft:['초안','draft'] };
@@ -80,6 +80,7 @@ const fresh = () => ({ theme:'dark', loggedIn:false, boards: JSON.parse(JSON.str
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
 if (S.extra) Object.keys(S.extra).forEach(addExtra);
+['blue', 'caramel', 'winter'].forEach(k => { const b = S.boards[k]; if (b && /^11월/.test(b.date)) { b.date = B0[k].date; b.shoot = B0[k].shoot; } });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- helpers ---------- */
@@ -122,6 +123,7 @@ tt.onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); ap
 const tabbar = active => `<nav class="tabbar" aria-label="메뉴">${[['home','홈','#/home',I.home],['board','작업 보드','#/board/blue',I.grid],['fav','즐겨찾기','#/favorites',I.bookmark],['account','내 계정','#/account',I.user]].map(([k,l,h,ic]) => `<button class="${k===active?'on':''}" data-go="${h}" aria-label="${l}">${k==='fav'&&k===active?I.bookmarkF:ic}<span>${l}</span></button>`).join('')}</nav>`;
 const finalPill = (bid, id) => { const on = S.boards[bid].sel.includes(id); return `<button class="pill ${on?'on':''}" data-act="pick" data-b="${bid}" data-id="${id}" aria-pressed="${on}">${on?I.check:I.plus}최종 후보</button>`; };
 const bmBtn = id => { const on = S.favs.includes(id); return `<button class="bm" data-act="fav" data-id="${id}" aria-label="즐겨찾기" aria-pressed="${on}">${on?I.bookmarkF:I.bookmark}</button>`; };
+const dday = b => { if (!b.shoot) return ''; const t = new Date(); t.setHours(0, 0, 0, 0); const d = Math.round((new Date(b.shoot + 'T00:00:00') - t) / 86400000); return d > 0 ? ` · D-${d}` : d === 0 ? ' · 오늘 촬영' : ''; };
 const statusTag = s => `<span class="tag ${STATUS[s][1]}">${STATUS[s][0]}</span>`;
 const empty = (icon, title, msg, btn) => `<div class="empty"><div class="ic">${icon}</div><b>${title}</b><p>${msg}</p>${btn||''}</div>`;
 
@@ -211,7 +213,7 @@ R.home = () => {
       <button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button>
       <button class="icon-btn" data-go="#/notifications" aria-label="알림">${I.bell}${S.notifs?'<i class="dot"></i>':''}</button>
       <button class="icon-btn" data-go="#/new" aria-label="새 보드">${I.plus}</button></div></div>
-    <div class="inner"><div class="row">${statusTag(b.status)} <span>${b.date} · D-${b.days}</span></div>
+    <div class="inner"><div class="row">${statusTag(b.status)} <span>${b.date}${dday(b)}</span></div>
       <h1 class="serif">${esc(b.title)}</h1><p class="meta">후보 ${b.cands.length}장 · 팀 의견 ${opinions}개 · 최종 ${b.sel.length}/${MAX}</p>
       <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" style="height:46px" data-go="#/board/blue">보드 열기 ${I.arrow}</button></div></div></div>
   <div class="section"><div class="section-head"><div><p class="eyebrow">All boards</p><h2 class="serif h2" style="margin-top:4px">다른 보드</h2></div><button class="text-btn" style="padding:0" data-go="#/categories">카테고리 ›</button></div>
@@ -369,7 +371,7 @@ R.notifications = () => `<section class="screen">
     <div class="listrow" data-go="#/candidate/fabric?b=blue"><span class="av">포</span><div class="t">포토그래퍼가 의견을 남겼어요<small>블루 원단 질감 · 10분 전</small></div>${I.chev}</div>
     <div class="listrow" data-act="reviewLink" data-b="blue"><span class="av">⏱</span><div class="t">검토 링크가 6일 후 만료돼요<small>블루 룩 촬영 · 1시간 전</small></div>${I.chev}</div>
     <p class="label pad" style="margin-top:16px">이전</p>
-    <div class="listrow" data-go="#/share/winter"><span class="av">✓</span><div class="t">버전 2를 발행했어요<small>윈터 데님 룩북 · 11월 8일</small></div>${I.chev}</div>`
+    <div class="listrow" data-go="#/share/winter"><span class="av">✓</span><div class="t">버전 2를 발행했어요<small>윈터 데님 룩북 · 12월 8일</small></div>${I.chev}</div>`
   : empty(I.bell, '새 알림이 없어요', '팀 의견이나 검토 링크 소식이 오면<br>여기에서 알려 드릴게요.', `<button class="btn ghost" data-go="#/settings/notify">알림 설정</button>`)}</section>`;
 
 R['settings/notify'] = () => `<section class="screen"><div class="topbar"><button class="icon-btn" data-back="#/account" aria-label="뒤로">${I.back}</button></div>
