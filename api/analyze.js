@@ -13,7 +13,7 @@ module.exports = async (req, res) => {
     const b64 = Buffer.from(await img.arrayBuffer()).toString('base64');
     const mime = img.headers.get('content-type') || 'image/jpeg';
     let last = null; const tries = [];
-    for (const model of ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']) {
+    for (const model of ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-flash-lite-latest']) {
       const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 14000);
       let r; try { r = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
