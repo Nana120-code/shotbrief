@@ -537,7 +537,7 @@ async function briSend(bid, text) {
     const j = await r.json(); reply = j.reply; action = j.action;
   } catch (e) { const f = briOffline(bid, text); reply = f.reply; action = f.action; }
   const b = S.boards[bid];
-  if (action && action.type === 'select') { action.ids = (action.ids || []).filter(id => b.cands.includes(id) && !b.sel.includes(id)).slice(0, MAX - b.sel.length); if (!action.ids.length) action = null; }
+  if (action && action.type === 'select') { action.ids = (action.ids || []).filter(id => b.cands.includes(id) && !b.sel.includes(id)).slice(0, MAX - b.sel.length); if (!action.ids.length) action = null; else action.label = `추천 후보 ${action.ids.length}장 선택하기`; }
   if (action && action.type === 'notes') { const n = {}; Object.entries(action.notes || {}).forEach(([id, v]) => { if (b.cands.includes(id) && v) n[id] = String(v).slice(0, 120); }); action.notes = n; if (!Object.keys(n).length) action = null; }
   log.busy = false; log.push({ role: 'assistant', content: reply || '음… 다시 한 번 말해 줄래요?', action });
   briRender(bid);

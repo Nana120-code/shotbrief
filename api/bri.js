@@ -35,10 +35,6 @@ async function callAI(p, payload) {
 function clean(s, n) { return String(s || '').slice(0, n); }
 
 module.exports = async (req, res) => {
-  if (req.method === 'GET' && req.query && req.query.diag === '7f3k') {
-    const p = provider(req); const o = p ? await callAI(p, { max_tokens: 20, messages: [{ role: 'user', content: '안녕' }] }) : null;
-    res.status(200).json({ provider: p && p.name, ok: o && o.ok, model: o && o.model, status: o && o.status, detail: o && (o.ok ? JSON.stringify(o.data.choices[0].message).slice(0, 200) : o.detail) }); return;
-  }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
