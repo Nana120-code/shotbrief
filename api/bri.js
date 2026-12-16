@@ -20,19 +20,32 @@ const SYSTEM = `너는 '브리'야. 촬영 레퍼런스 보드 서비스 '샷브
 - 참고 요소 작성: {"type":"notes","notes":{"후보id":"참고 요소 한 줄"},"label":"버튼 문구"}  (선택된 후보만)
 id는 반드시 보드 데이터에 있는 id만 써.`;
 
-// Try each model in turn; move on when one is busy, rate-limited or missing.
-async function callAI(p, payload) {
-  let last = null;
-  for (const model of p.models) {
-    const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 9000);
-    const extra = p.fast ? { reasoning_effort: 'none' } : {};
-    let r; try { r = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` }, body: JSON.stringify(Object.assign({ model }, extra, payload)), signal: ctrl.signal }); }
-    catch (e) { clearTimeout(tm); last = { ok: false, status: 504, detail: 'timeout', model }; continue; }
-    clearTimeout(tm);
-    if (r.status === 400 && extra.reasoning_effort) { r = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` }, body: JSON.stringify(Object.assign({ model }, payload)) }); }
+// One request to one model (aborts after `ms`).
+async function ask(p, model, payload, ms, outer) {
+  const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), ms);
+  if (outer) outer.signal.addEventListener('abort', () => ctrl.abort());
+  const extra = p.fast ? { reasoning_effort: 'none' } : {};
+  try {
+    let r = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` }, body: JSON.stringify(Object.assign({ model }, extra, payload)), signal: ctrl.signal });
+    if (r.status === 400 && extra.reasoning_effort) r = await fetch(p.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${p.key}` }, body: JSON.stringify(Object.assign({ model }, payload)), signal: ctrl.signal });
     if (r.ok) return { ok: true, data: await r.json(), model };
-    last = { ok: false, status: r.status, detail: (await r.text()).slice(0, 300), model };
-    if (![429, 500, 502, 503, 404].includes(r.status)) break;
+    return { ok: false, status: r.status, detail: (await r.text()).slice(0, 300), model };
+  } catch (e) { return { ok: false, status: 504, detail: 'timeout', model }; }
+  finally { clearTimeout(tm); }
+}
+
+// Hedged call: start the fastest model; if it is slow, race a second model and take whichever answers first.
+async function callAI(p, payload) {
+  const models = p.models.slice(); let last = null;
+  while (models.length) {
+    const a = models.shift(), b = models.shift();
+    const outer = new AbortController();
+    const runs = [ask(p, a, payload, 12000, outer)];
+    if (b) runs.push(new Promise(res => setTimeout(res, 2500)).then(() => outer.signal.aborted ? { ok: false, status: 0 } : ask(p, b, payload, 12000, outer)));
+    const first = await new Promise(resolve => { let left = runs.length; runs.forEach(pr => pr.then(o => { if (o.ok) resolve(o); else if (--left === 0) resolve(o); })); });
+    outer.abort();
+    if (first.ok) return first;
+    last = first;
   }
   return last;
 }
