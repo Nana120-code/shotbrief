@@ -233,7 +233,7 @@ R.home = () => {
       <button class="icon-btn" data-go="#/notifications" aria-label="알림">${I.bell}${S.notifs?'<i class="dot"></i>':''}</button>
       <button class="icon-btn" data-go="#/new" aria-label="새 보드">${I.plus}</button></div></div>
     <div class="inner"><div class="row">${statusTag(b.status)}${ddayTag(b)}</div>
-      <h1 class="serif">${esc(b.title)}</h1><p class="meta">${esc(b.date)}</p><p class="meta hstats">후보 ${b.cands.length}장 · 팀 의견 ${opinions}개 · 최종 ${b.sel.length}/${MAX}</p>
+      <h1 class="serif">${esc(b.title)}</h1><p class="meta">${esc(b.date.split('·')[0].trim())} · 최종 후보 ${b.sel.length}/${MAX}장</p>
       <div class="hero-actions"><button class="btn" data-go="#/board/blue">보드 열기 ${I.arrow}</button></div></div></div>
   ${S.tourHidden ? '' : `<div class="tour-card" data-go="#/features"><img src="img/bri.webp" alt="" /><div><b>처음이라면, 기능 둘러보기</b><small>6가지 핵심 기능을 1분 만에 살펴봐요</small></div><button class="icon-btn" data-act="hideTour" aria-label="닫기">${I.close}</button></div>`}
   <div class="section"><div class="section-head"><div><p class="eyebrow">All boards</p><h2 class="serif h2" style="margin-top:4px">다른 보드</h2></div><button class="text-btn" style="padding:0" data-go="#/categories">카테고리 ›</button></div>
@@ -266,7 +266,7 @@ R.board = (bid) => {
   <div class="hero" ${bg(b.hero)}>
     <div class="topbar overlay" style="padding:0 4px"><button class="back-link" data-back="#/home">${I.back}보드 목록</button><div style="display:flex">
       <button class="icon-btn" data-go="#/add/${bid}" aria-label="후보 추가">${I.plus}</button><button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button><button class="icon-btn" data-act="boardMore" data-b="${bid}" aria-label="더보기">${I.more}</button></div></div>
-    <div class="inner"><div class="row">${statusTag(b.status)}${ddayTag(b)}</div><h1 class="serif">${esc(b.title)}</h1><p class="meta">${esc(b.date)}</p><p class="meta hstats">후보 ${b.cands.length}장 · 의견 ${opinions}개${b.days ? ` · 검토 링크 ${b.days}일 남음` : b.published ? ' · 공유본 발행됨' : ''}</p></div></div>
+    <div class="inner"><div class="row">${statusTag(b.status)}${ddayTag(b)}</div><h1 class="serif">${esc(b.title)}</h1><p class="meta">${esc(b.date)}</p></div></div>
   <div class="tabs" role="tablist">${[['all','전체'],['sel','최종 후보'],['fav','즐겨찾기'],['cm','의견 있음']].map(([k,l]) => `<button role="tab" class="${boardTab===k?'on':''}" data-act="boardTab" data-t="${k}">${l} ${n[k]}</button>`).join('')}</div>
   <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px 10px 14px">
     <button class="text-btn" style="display:flex;gap:6px;align-items:center;padding:12px 6px" data-act="boardSort">${I.sort}${{recent:'최근 추가순',comments:'의견 많은 순',name:'이름순'}[boardSort]}</button>
