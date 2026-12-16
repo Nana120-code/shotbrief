@@ -45,7 +45,7 @@ const I = {
 };
 
 /* ---------- data ---------- */
-const IMG = k => /^https?:/.test(k) ? k : `img/${k}.webp`;
+const IMG = k => /^https:\/\/i\.pinimg\.com\//.test(k) ? '/api/img?u=' + encodeURIComponent(k) : /^https?:/.test(k) ? k : `img/${k}.webp`;
 const PAL = {"board-caramel":[["#101110",5],["#242526",27],["#6E6D5F",15],["#979085",31],["#C2C3B9",21]],"board-studio":[["#13120F",8],["#3E3834",5],["#665E57",19],["#7C736E",8],["#928782",60]],"board-winter":[["#121316",21],["#46474B",15],["#8A878A",20],["#B1A49C",24],["#DDCEC5",20]],"buckle":[["#161823",21],["#2E3446",18],["#77685B",5],["#A9A3A0",7],["#BFBAB6",49]],"denimshirt":[["#534F4B",10],["#566470",11],["#87674E",7],["#A2856B",21],["#CDB69F",51]],"diffuse":[["#585552",3],["#87817C",18],["#9A9792",19],["#BFBEBC",32],["#D6D7DB",28]],"fabric":[["#101723",3],["#202C3A",54],["#314153",18],["#54677E",17],["#6C8198",7]],"flatlay":[["#462511",20],["#2C343A",6],["#46494C",13],["#978A81",46],["#AAA199",14]],"jacket":[["#1B1613",7],["#49413B",26],["#6F665D",21],["#8B7D73",28],["#F2E5DC",18]],"leather":[["#5D2D17",5],["#804020",8],["#9D5C39",5],["#BA7F5F",6],["#B3AAA5",76]],"model":[["#705B46",4],["#83715D",5],["#A08A71",52],["#B9A082",8],["#CFB698",31]],"strap":[["#3B1E10",7],["#69351A",28],["#766B61",7],["#91867D",16],["#D7CDC5",43]],"studio":[["#524E43",5],["#7F7364",18],["#9C928A",41],["#C4BFBA",26],["#F8F5F0",11]],"watch":[["#281C16",9],["#2E3034",8],["#552E18",9],["#6C412A",15],["#9E948A",59]],"window":[["#2A221D",25],["#4C4642",20],["#83776A",14],["#A08974",20],["#E3DAD0",20]]};  // [hex, share%] · dark → light
 const C = {
   fabric:     { title:'블루 원단 질감', img:'fabric', tags:['색감','질감'], tone:'딥 네이비 중심 · 저채도 · 차가운 톤', texture:'트윌 조직이 선명한 데님 · 굵은 결', light:'측광 45° · 결을 따라 부드러운 그림자', tTip:'매크로 렌즈로 15–30cm 근접 · 결 방향과 직각으로 빛', gear:'소프트박스 1 (45° 측면) + 반대편 블랙 플래그',
@@ -73,7 +73,13 @@ const CATS = ['색감','질감','조명','구도','스타일링','소품','포�
 const CAT_IMG = { 색감:'fabric', 질감:'strap', 조명:'window', 구도:'flatlay', 스타일링:'denimshirt', 소품:'buckle', 포즈:'jacket', 장소:'studio' };
 const MAX = 10;
 
-const addExtra = id => { const e = S.extra[id]; C[id] = Object.assign({}, C[e.src], { title: e.title, gallery: null, comments: [], extra: true }, e.img ? { img: e.img, pin: e.pin, tone: '핀에서 가져온 사진 · 색감 분석 중', tags: ['핀'], pinPhoto: true, light: '핀 사진', texture: '핀 사진' } : {}); };
+const addExtra = id => { const e = S.extra[id]; C[id] = Object.assign({}, C[e.src], { title: e.title, gallery: null, comments: [], extra: true }, e.img ? Object.assign({ img: e.img, pin: e.pin, tone: '핀에서 가져온 사진', tags: ['핀'], pinPhoto: true, light: '', texture: '' }, e.ai ? { tone: e.ai.tone || '핀에서 가져온 사진', texture: e.ai.texture || '', tTip: e.ai.tTip || '', light: e.ai.light || '', gear: e.ai.gear || '', tags: (e.ai.tags || []).filter(t => CATS.includes(t)).concat('핀'), pinPhoto: false, aiDone: true } : {}) : {}); };
+const analyzing = {};
+async function analyzePin(id) {
+  const e = S.extra && S.extra[id]; if (!e || !e.img || e.ai || analyzing[id]) return; analyzing[id] = true;
+  try { const r = await fetch('/api/analyze?u=' + encodeURIComponent(e.img)); if (r.ok) { const j = await r.json(); if (j && (j.texture || j.light)) { e.ai = j; save(); addExtra(id); } } } catch (er) {}
+  analyzing[id] = false; e.aiTried = true; save(); if (location.hash.startsWith('#/candidate/' + id) || location.hash.startsWith('#/board/')) render();
+}
 /* ---------- state ---------- */
 const KEY = 'shotbrief-state-v1';
 const fresh = () => ({ theme:'dark', loggedIn:false, boards: JSON.parse(JSON.stringify(B0)), favs:['fabric','studio','buckle'], my:{}, notes:{ fabric:'원단 결이 보이도록 측광으로 근접 촬영', denimshirt:'소매 롤업, 브라운 벨트 고정 · 정면 소프트라이트', jacket:'창문 측면광으로 재킷 질감 강조, 가방은 어깨에 짧게', flatlay:'탑뷰 확산광, 데님과 가죽 비율 6:4', window:'오후 3시 창가 사선광, 창틀 그림자 살리기' }, notifs:true, notifPrefs:{ comment:true, review:true, publish:false }, extraCount:0 });
@@ -281,7 +287,7 @@ R.candidate = (id, q) => {
     <button class="heart ${fav?'on':''}" data-act="favDetail" data-id="${id}" aria-label="즐겨찾기" aria-pressed="${fav}">${fav?I.heartF:I.heart}</button></div>
     <button class="select-btn ${on?'on':''}" style="margin-top:16px" data-act="pickDetail" data-id="${id}" data-b="${bid}">${on ? I.check + ' 최종 후보 선택됨' : '＋ 최종 후보로 선택'} <small>${b.sel.length} / ${MAX}</small></button>
     <div style="margin-top:22px" class="seg" role="tablist">${['색감','질감','조명'].map((t, i) => `<button class="${i===anaTab?'on':''}" data-act="ana" data-i="${i}">${t}</button>`).join('')}</div>
-    <div class="panel">${anaTab === 0 ? (() => { const P = PAL[gal[galIdx]]; if (!P) return `<p class="meta">사진에서 색을 추출하고 있어요…</p>`; return `<p class="meta" style="margin-bottom:10px">사진에서 추출한 대표 색 5가지 · 탭하면 색상 코드를 복사해요</p><div class="palette">${P.map(([h, p]) => `<button class="sw" data-act="copyHex" data-h="${h}" style="background:${h}" aria-label="${h} 복사"></button>`).join('')}</div><div class="palette" style="margin-top:2px">${P.map(([h, p]) => `<span>${h}<b>${p}%</b></span>`).join('')}</div><div class="pal-bar">${P.map(([h, p]) => `<i style="background:${h};flex:${p}"></i>`).join('')}</div><p class="meta" style="margin-top:10px">${esc(galIdx && C[gal[galIdx]] ? C[gal[galIdx]].tone : c.tone)}</p>`; })() : (c.pinPhoto ? `<p style="font-size:15px;font-weight:500">핀에서 가져온 사진이라 ${anaTab === 1 ? '질감' : '조명'} 정보가 아직 없어요.</p><p class="meta" style="margin-top:6px">브리에게 물어보면 사진을 보고 정리해 줘요.</p><button class="btn ghost block" style="height:44px;margin-top:12px" data-act="ai" data-b="${bid}">✦ 브리에게 물어보기</button>` : `<p style="font-size:15px;font-weight:500">${esc(anaTab === 1 ? c.texture : c.light)}</p><p class="meta" style="margin-top:6px">${anaTab === 1 ? '촬영 팁 · ' + esc(c.tTip || '') : '추천 장비 · ' + esc(c.gear || '')}</p>`)}</div>
+    <div class="panel">${anaTab === 0 ? (() => { const P = PAL[gal[galIdx]]; if (!P) return `<p class="meta">사진에서 대표 색을 추출하고 있어요…</p><div class="palette" style="margin-top:10px">${[0,1,2,3,4].map(() => '<div class="skel" style="height:44px"></div>').join('')}</div>`; return `<p class="meta" style="margin-bottom:10px">사진에서 추출한 대표 색 5가지 · 탭하면 색상 코드를 복사해요</p><div class="palette">${P.map(([h, p]) => `<button class="sw" data-act="copyHex" data-h="${h}" style="background:${h}" aria-label="${h} 복사"></button>`).join('')}</div><div class="palette" style="margin-top:2px">${P.map(([h, p]) => `<span>${h}<b>${p}%</b></span>`).join('')}</div><div class="pal-bar">${P.map(([h, p]) => `<i style="background:${h};flex:${p}"></i>`).join('')}</div><p class="meta" style="margin-top:10px">${esc(galIdx && C[gal[galIdx]] ? C[gal[galIdx]].tone : c.tone)}</p>`; })() : (c.pinPhoto ? (S.extra[id] && S.extra[id].aiTried && !analyzing[id] ? `<p style="font-size:15px;font-weight:500">사진을 분석하지 못했어요.</p><button class="btn ghost block" style="height:44px;margin-top:12px" data-act="reanalyze" data-id="${id}">✦ 다시 분석하기</button>` : `<div class="bri-row" style="align-items:center"><img src="img/bri-talk.webp" alt="" style="margin:0" /><p style="font-size:14px;font-weight:500">브리가 사진의 ${anaTab === 1 ? '질감' : '조명'}을 분석하고 있어요…</p></div><div class="skel" style="height:12px;margin-top:12px;width:80%"></div><div class="skel" style="height:10px;margin-top:8px;width:55%"></div>`) : `<p style="font-size:15px;font-weight:500">${esc(anaTab === 1 ? c.texture : c.light)}</p><p class="meta" style="margin-top:6px">${anaTab === 1 ? '촬영 팁 · ' + esc(c.tTip || '') : '추천 장비 · ' + esc(c.gear || '')}</p>${c.aiDone ? '<p class="meta" style="margin-top:8px;font-size:12px">✦ 브리가 사진을 보고 자동 분석했어요</p>' : ''}`)}</div>
     <h2 style="font-size:20px;font-weight:700;letter-spacing:-0.01em;margin-top:30px">팀 의견 ${cm.length}</h2>
     <div id="comments">${cm.length ? C[id].comments.map(x => `<div class="comment"><span class="av">${x[0]}</span><div><b>${x[1]}</b><small>· ${x[2]}</small><p>${esc(x[3])}</p></div></div>`).join('') + mine.map(x => `<div class="comment me"><span class="av">나</span><div><b>김민지 (나)</b><small>· ${x.t}</small><p>${esc(x.x)}</p></div></div>`).join('') : `<p class="meta" style="padding:12px 0">아직 의견이 없어요. 첫 의견을 남겨 보세요.</p>`}</div></div>
   <button class="next" data-go="#/candidate/${nextId}?b=${bid}"><span class="ph" ${bg(C[nextId].img)}></span><span style="flex:1"><small>NEXT · ${(pos+1) % b.cands.length + 1} / ${b.cands.length}</small><b>${esc(C[nextId].title)}</b></span>${I.chev}</button>
@@ -458,6 +464,7 @@ function after(name, args) {
   }
   if (name === 'candidate') {
     const id = args[0];
+    if (S.extra && S.extra[id] && S.extra[id].img && !S.extra[id].ai && !S.extra[id].aiTried) analyzePin(id);
     const pk = C[id] && (C[id].gallery || [C[id].img])[galIdx];
     if (pk && !PAL[pk] && /^https?:/.test(pk)) {
       const im = new Image(); im.crossOrigin = 'anonymous';
@@ -468,8 +475,8 @@ function after(name, args) {
         cols.forEach(x => { const near = out.find(o => Math.hypot(o.c[0] - x.c[0], o.c[1] - x.c[1], o.c[2] - x.c[2]) <= 34); if (near) near.n += x.n; else if (out.length < 5) out.push({ c: x.c, n: x.n }); });
         out.sort((a, b) => (a.c[0] * .3 + a.c[1] * .59 + a.c[2] * .11) - (b.c[0] * .3 + b.c[1] * .59 + b.c[2] * .11)); const tot = out.reduce((t, o) => t + o.n, 0);
         PAL[pk] = out.map(o => ['#' + o.c.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase(), Math.round(o.n * 100 / tot)]);
-        C[id].tone = '핀 사진에서 추출한 색감'; if (location.hash.startsWith('#/candidate/' + id)) render(); } catch (e) {} };
-      im.src = pk;
+        if (!C[id].aiDone) C[id].tone = '핀 사진에서 추출한 색감'; if (location.hash.startsWith('#/candidate/' + id)) render(); } catch (e) {} };
+      im.src = IMG(pk);
     } const inp = $('#cin'), btn = $('#csend');
     inp.oninput = () => { btn.disabled = !inp.value.trim(); };
     $('#cform').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; (S.my[id] = S.my[id] || []).push({ x: v, t: '방금' }); save(); toast('의견을 남겼어요'); render(); setTimeout(() => { const c = $('#comments'); if (c) c.lastElementChild.scrollIntoView({ behavior:'smooth', block:'center' }); }, 50); };
@@ -496,7 +503,7 @@ function after(name, args) {
           const n = Object.keys(S.extra).length + 1; const nid = 'pin' + Date.now().toString(36) + n;
           S.extra[nid] = info && info.image ? { src: 'studio', title: info.title || `핀 레퍼런스 ${n}`, img: info.image, pin: key } : { src: srcs[(n - 1) % srcs.length], title: `새 핀 레퍼런스 ${n}`, pin: key };
           if (!(info && info.image)) failed++;
-          addExtra(nid); b.cands.push(nid); added.push(nid);
+          addExtra(nid); b.cands.push(nid); added.push(nid); if (info && info.image) analyzePin(nid);
         }
         save();
         $('#addResult').innerHTML = (added.length ? `<div class="panel" style="border-color:var(--success)"><b style="color:var(--success)">✓ ${added.length}개를 추가했어요.</b><div style="display:flex;gap:6px;margin-top:10px">${added.slice(0, 5).map(id => `<span style="width:52px;height:52px;border-radius:10px;background:url('${IMG(C[id].img)}') center/cover"></span>`).join('')}</div>${failed ? `<p class="meta" style="margin-top:8px">${failed}개는 핀 사진을 불러오지 못해 예시 사진으로 넣었어요.</p>` : ''}</div>` : '')
@@ -659,6 +666,7 @@ function handle(a, d, el) {
       setTimeout(() => { const f = $('#pf'); if (f) f.onsubmit = ev => { ev.preventDefault(); const n = $('#pfName').value.trim(); if (!n) { $('#pfName').classList.add('err'); const h = $('#pfHelp'); h.classList.add('err'); h.textContent = '이름을 입력해 주세요.'; return; } S.name = n; S.role = $('#pfRole').value.trim() || '포토 디렉터'; save(); closeLayer(); render(); toast('프로필을 저장했어요'); }; }, 50); break;
     case 'delAccount': confirmDialog('계정을 삭제할까요?', '모든 보드, 최종 후보, 의견이 삭제되고<br>되돌릴 수 없어요.', '계정 삭제', () => { const t = S.theme; S = fresh(); S.theme = t; save(); welIdx = 0; go('#/welcome'); setTimeout(() => toast('계정을 삭제했어요'), 300); }); break;
     case 'copyHex': copy(d.h); toast(`${d.h} 복사했어요`); break;
+    case 'reanalyze': if (S.extra[d.id]) { S.extra[d.id].aiTried = false; render(); analyzePin(d.id); } break;
     case 'logout': confirmDialog('로그아웃할까요?', '다시 로그인하면 보드와 즐겨찾기를<br>그대로 볼 수 있어요.', '로그아웃', () => { S.loggedIn = false; save(); welIdx = 0; go('#/welcome'); }); break;
     case 'reset': confirmDialog('데모 데이터를 초기화할까요?', '보드, 최종 후보, 의견, 즐겨찾기가<br>처음 상태로 돌아가요.', '초기화', () => { const t = S.theme; S = fresh(); S.theme = t; S.loggedIn = true; save(); toast('처음 상태로 돌렸어요'); go('#/home'); }); break;
   }
