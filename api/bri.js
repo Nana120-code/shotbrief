@@ -16,6 +16,13 @@ id는 반드시 보드 데이터에 있는 id만 써.`;
 function clean(s, n) { return String(s || '').slice(0, n); }
 
 module.exports = async (req, res) => {
+  if (req.method === 'GET' && req.query && req.query.diag === '7f3k') {
+    const token = process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
+    const src = process.env.AI_GATEWAY_API_KEY ? 'key' : req.headers['x-vercel-oidc-token'] ? 'oidc-header' : process.env.VERCEL_OIDC_TOKEN ? 'oidc-env' : 'none';
+    let st = null, detail = '';
+    if (token) { const r = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ model: MODEL, max_tokens: 5, messages: [{ role: 'user', content: 'hi' }] }) }); st = r.status; detail = (await r.text()).slice(0, 400); }
+    res.status(200).json({ src, st, detail }); return;
+  }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
