@@ -429,3 +429,30 @@ a.opt { text-decoration: none; color: var(--text); }
 .glass-btn img { width: 34px; height: 34px; object-fit: contain; }
 .todo .n { color: var(--text); }
 .demo a::before { background: rgba(127,127,127,.25) !important; color: inherit !important; }
+
+/* ===== UI audit pass ===== */
+/* Type scale: 12 · 13 · 14 · 15 · 16 · 18 · 20 (sans) / 24 · 28 · 32 · 36 · 40 (serif 900). Nothing below 12px. */
+.serif, h1.serif, h2.serif, h3.serif { font-weight: 900; }
+.palette span, .palette span b, .mn-tx > small, .ai-bubble::after, .feat-ph .no, .select-btn small { font-size: 12px; }
+.palette span { letter-spacing: -0.02em; }
+.ai-bubble::after { height: 22px; padding: 0 7px; }
+.feat-ph .no { width: 30px; height: 30px; }
+/* Touch targets: visual size stays, tappable area ≥ 44px */
+.pill, .seg button, .link, .text-btn, .chip, .heart, .round, .sw { position: relative; }
+.bm::before, .pill::before, .seg button::before, .link::before, .chip::before, .sw::before { content: ""; position: absolute; inset: -8px -4px; }
+.bm::before { inset: -6px; }
+.pill::before { inset: -9px -3px; }
+.text-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.link { min-height: 40px; }
+.chip { height: 38px; }
+.seg button { height: 34px; }
+.round { width: 44px; height: 44px; border-radius: 22px; }
+/* Section heads: title and action on the same baseline */
+.section-head .text-btn { min-height: 32px; }
+
+.fcard .top { gap: 10px; }
+.fcard .ph { width: 72px; height: 76px; border-radius: 36px 36px 12px 12px; }
+.fcard .round { width: 40px; height: 40px; }
+.fcard .round::before { content: ""; position: absolute; inset: -2px; }
+.palette { gap: 6px; }
+.theme-toggle { transition: opacity .25s, transform .25s; } .theme-toggle.away { opacity: 0; transform: translate(-50%, -12px); pointer-events: none; }
