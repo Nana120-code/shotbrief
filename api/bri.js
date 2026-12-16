@@ -3,8 +3,8 @@ const MODEL = 'anthropic/claude-haiku-5.5';
 // Providers in order: Gemini (free) → Groq (free backup) → Vercel AI Gateway
 function providers(req) {
   const list = [];
-  if (process.env.GEMINI_API_KEY) list.push({ name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: process.env.GEMINI_API_KEY, models: (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-flash-lite-latest', 'gemini-flash-latest']), fast: true });
   if (process.env.GROQ_API_KEY) list.push({ name: 'groq', url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, models: [process.env.GROQ_MODEL || 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'], effort: 'low' });
+  if (process.env.GEMINI_API_KEY) list.push({ name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: process.env.GEMINI_API_KEY, models: (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-flash-lite-latest', 'gemini-flash-latest']), fast: true });
   const t = process.env.AI_GATEWAY_API_KEY;
   if (t) list.push({ name: 'gateway', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', key: t, models: [MODEL] });
   return list;
@@ -14,7 +14,7 @@ const provider = req => providers(req)[0] || null;
 const SYSTEM = `너는 '브리'야. 촬영 레퍼런스 보드 서비스 '샷브리프'의 AI 촬영 도우미 캐릭터(필름통 모양)야.
 사용자는 포토 디렉터이고, 촬영 보드의 후보 사진 중 최대 10장을 '최종 후보'로 골라 촬영팀에 브리프로 공유해.
 역할: 후보 추천, 팀 의견 요약, 사진별 '촬영 참고 요소'(조명·구도·질감 등 촬영팀이 바로 쓸 수 있는 한 줄) 작성, 촬영 관련 질문 답변.
-말투: 친근한 존댓말(~해요), 짧고 구체적으로. 답변은 4문장 또는 글머리표 4개 이내. 사용자가 다른 언어로 물으면 그 언어로 답해.
+말투: 친근한 존댓말(~해요), 짧고 구체적으로. 마크다운(**, #, 표)은 쓰지 말고 일반 텍스트와 '·' 글머리만 써. 답변은 4문장 또는 글머리표 4개 이내. 사용자가 다른 언어로 물으면 그 언어로 답해.
 샷브리프나 촬영과 무관한 요청은 한 문장으로 정중히 촬영 이야기로 돌려.
 반드시 아래 JSON 하나만 출력해. 다른 글자는 쓰지 마.
 {"reply":"사용자에게 보일 답변","action":null}
@@ -56,7 +56,6 @@ async function callAI(p, payload) {
 function clean(s, n) { return String(s || '').slice(0, n); }
 
 module.exports = async (req, res) => {
-  if (req.method === 'GET' && req.query && req.query.ping === '7f3k') { const out = []; for (const p of providers(req)) { const t = Date.now(); const o = await callAI(p, { max_tokens: 40, messages: [{ role: 'user', content: '조명 팁 한 줄, 한국어로' }] }); out.push({ p: p.name, ms: Date.now() - t, ok: o && o.ok, model: o && o.model, status: o && o.status, text: o && o.ok ? o.data.choices[0].message.content.slice(0, 60) : (o && o.detail || '').slice(0, 120) }); } res.status(200).json(out); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -77,6 +76,7 @@ module.exports = async (req, res) => {
     let out = { reply: text.trim(), action: null };
     const m = text.match(/\{[\s\S]*\}/);
     if (m) { try { const j = JSON.parse(m[0]); if (j && typeof j.reply === 'string') out = { reply: j.reply, action: j.action || null }; } catch (e) {} }
+    out.reply = String(out.reply || '').replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').trim();
     res.status(200).json(out);
   } catch (e) {
     res.status(500).json({ error: 'server error' });
