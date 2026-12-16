@@ -320,3 +320,16 @@ a { color: inherit; }
 .bri-head { display: flex; align-items: center; gap: 12px; }
 .bri-head img { width: 64px; height: 64px; object-fit: contain; }
 .bri-head h3 { font-size: 20px; }
+.otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 28px; }
+.otp input { height: 58px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); text-align: center; font-size: 24px; font-weight: 700; outline: none; transition: border-color .2s; width: 100%; }
+.otp input:focus { border-color: var(--accent); }
+.otp.err input { border-color: var(--danger); animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.mailnote { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 70; display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 20px; background: rgba(40,40,44,.92); color: #fff; backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0,0,0,.35); transform: translateY(-130%); transition: transform .4s cubic-bezier(.2,.8,.2,1); cursor: pointer; }
+[data-theme="light"] .mailnote { background: rgba(255,255,255,.94); color: #1E2A3A; }
+.mailnote.show { transform: none; }
+.mn-ic { width: 40px; height: 40px; border-radius: 10px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
+.mn-tx { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; }
+.mn-tx b { font-size: 13px; display: flex; justify-content: space-between; } .mn-tx b small { opacity: .6; font-weight: 400; }
+.mn-tx strong { font-size: 15px; letter-spacing: .08em; }
+.mn-tx > small { opacity: .6; font-size: 11px; }

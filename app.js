@@ -176,10 +176,27 @@ R.login = () => `<section class="screen">
 
 R['login-sent'] = () => `<section class="screen">
   <div class="topbar"><button class="icon-btn" data-back="#/login" aria-label="뒤로">${I.back}</button></div>
-  <div class="pad" style="margin-top:20px"><div class="empty" style="margin:0 0 24px;border-style:solid"><div class="ic">${I.mail}</div><b>메일을 확인해 주세요</b><p><b style="display:inline;font-size:14px">${esc(S.email||'')}</b>로<br>로그인 링크를 보냈어요. 링크는 10분 동안 유효해요.</p></div>
-  <button class="btn block" data-act="verify">메일 속 링크 열기 (데모)</button>
-  <button class="btn ghost block" style="margin-top:10px" data-act="resend">메일 다시 보내기</button>
-  <button class="text-btn" style="width:100%" data-go="#/login">이메일 주소 변경하기</button></div></section>`;
+  <div class="pad" style="margin-top:8px"><p class="eyebrow">Verify</p><h1 class="serif h1" style="margin:6px 0 8px">인증 코드를<br>입력해 주세요</h1>
+  <p class="sub"><b style="color:var(--text)">${esc(S.email||'')}</b>로<br>6자리 코드를 보냈어요.</p>
+  <form id="otpForm" novalidate autocomplete="one-time-code"><div class="otp" id="otp">${[0,1,2,3,4,5].map(i => `<input inputmode="numeric" maxlength="1" aria-label="${i+1}번째 숫자" data-i="${i}" />`).join('')}</div>
+  <p class="helper" id="otpHelp" style="text-align:center">코드는 <b id="otpTimer">3:00</b> 동안 유효해요.</p>
+  <button class="btn block" style="margin-top:22px" type="submit" id="otpBtn" disabled>확인</button></form>
+  <div style="display:flex;justify-content:center;gap:6px;margin-top:10px"><button class="text-btn" data-act="resend">코드 다시 받기</button><span class="meta" style="align-self:center">·</span><button class="text-btn" data-go="#/login">이메일 변경</button></div></div></section>`;
+
+/* simulated inbox notification for the verification code */
+let otpCode = '', otpExp = 0, otpTick;
+function sendOtp() {
+  otpCode = String(Math.floor(100000 + Math.random() * 900000)); otpExp = Date.now() + 180000;
+  const old = document.querySelector('.mailnote'); if (old) old.remove();
+  setTimeout(() => {
+    const n = document.createElement('button'); n.className = 'mailnote'; n.type = 'button';
+    n.innerHTML = `<span class="mn-ic">${I.mail}</span><span class="mn-tx"><b>샷브리프 <small>지금</small></b><span>[샷브리프] 인증 코드: <strong>${otpCode}</strong></span><small>탭하면 코드가 자동으로 입력돼요</small></span>`;
+    n.onclick = () => { fillOtp(otpCode); n.classList.remove('show'); setTimeout(() => n.remove(), 300); };
+    $('#phone').appendChild(n); requestAnimationFrame(() => n.classList.add('show'));
+    setTimeout(() => { n.classList.remove('show'); setTimeout(() => n.remove(), 300); }, 9000);
+  }, 1300);
+}
+function fillOtp(code) { const ins = [...document.querySelectorAll('#otp input')]; if (!ins.length) return; ins.forEach((el, i) => el.value = code[i] || ''); ins[5].focus(); ins[5].dispatchEvent(new Event('input', { bubbles: true })); }
 
 let homeFilter = 'all';
 R.home = () => {
@@ -409,7 +426,23 @@ function after(name, args) {
   if (name === 'login') {
     $('#loginForm').onsubmit = e => { e.preventDefault(); const v = $('#email').value.trim(); const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
       $('#email').classList.toggle('err', !ok); const h = $('#emailHelp'); h.classList.toggle('err', !ok); h.textContent = ok ? '회사 이메일을 쓰면 팀 보드를 바로 볼 수 있어요.' : (v ? '이메일 형식을 확인해 주세요. 예: name@studio.com' : '이메일을 입력해 주세요.');
-      if (ok) { S.email = v; save(); go('#/login-sent'); } };
+      if (ok) { S.email = v; save(); sendOtp(); go('#/login-sent'); } };
+  }
+  if (name === 'login-sent') {
+    if (!otpCode) sendOtp();
+    const ins = [...document.querySelectorAll('#otp input')], btn = $('#otpBtn'), help = $('#otpHelp');
+    const val = () => ins.map(x => x.value).join('');
+    ins.forEach((el, i) => {
+      el.oninput = () => { el.value = el.value.replace(/\D/g, '').slice(-1); if (el.value && i < 5) ins[i + 1].focus(); btn.disabled = val().length < 6; $('#otp').classList.remove('err'); if (help.classList.contains('err') && Date.now() < otpExp) { help.classList.remove('err'); help.innerHTML = '코드는 <b id="otpTimer">-</b> 동안 유효해요.'; } };
+      el.onkeydown = e => { if (e.key === 'Backspace' && !el.value && i > 0) ins[i - 1].focus(); };
+      el.onpaste = e => { const t = (e.clipboardData.getData('text') || '').replace(/\D/g, ''); if (t.length >= 6) { e.preventDefault(); fillOtp(t.slice(0, 6)); } };
+    });
+    setTimeout(() => ins[0] && ins[0].focus(), 300);
+    clearInterval(otpTick); const tick = () => { const t = $('#otpTimer'); if (!t) { clearInterval(otpTick); return; } const r = Math.max(0, Math.ceil((otpExp - Date.now()) / 1000)); t.textContent = `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; }; tick(); otpTick = setInterval(tick, 1000);
+    $('#otpForm').onsubmit = e => { e.preventDefault(); const v = val();
+      if (Date.now() > otpExp) { help.classList.add('err'); help.textContent = '코드가 만료됐어요. 코드를 다시 받아 주세요.'; return; }
+      if (v !== otpCode) { $('#otp').classList.add('err'); help.classList.add('err'); help.textContent = '코드가 맞지 않아요. 메일의 6자리 코드를 확인해 주세요.'; ins.forEach(x => x.value = ''); ins[0].focus(); btn.disabled = true; return; }
+      otpCode = ''; clearInterval(otpTick); S.loggedIn = true; save(); go('#/home'); toast('로그인했어요'); };
   }
   if (name === 'candidate') {
     const id = args[0]; const inp = $('#cin'), btn = $('#csend');
@@ -467,8 +500,7 @@ function handle(a, d, el) {
         f.onsubmit = ev => { ev.preventDefault(); const v = $('#gEmail').value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { $('#gEmail').classList.add('err'); const h = $('#gHelp'); h.classList.add('err'); h.textContent = v ? '이메일 형식을 확인해 주세요. 예: name@gmail.com' : '이메일을 입력해 주세요.'; return; }
           closeLayer(); S.loggedIn = true; S.email = v; save(); go('#/home'); toast(`${v} 계정으로 로그인했어요`); }; }, 350); break;
     case 'googlePick': closeLayer(); S.loggedIn = true; S.email = d.email || 'minji@studio.com'; save(); go('#/home'); toast('로그인했어요'); break;
-    case 'verify': S.loggedIn = true; save(); go('#/home'); toast('로그인했어요'); break;
-    case 'resend': toast('로그인 메일을 다시 보냈어요'); break;
+    case 'resend': sendOtp(); toast('새 인증 코드를 보냈어요'); document.querySelectorAll('#otp input').forEach(x => x.value = ''); $('#otpBtn').disabled = true; $('#otpHelp').classList.remove('err'); break;
     case 'homeFilter': homeFilter = d.f; render(); break;
     case 'boardTab': boardTab = d.t; render(); break;
     case 'view': boardView = d.v; render(); break;
