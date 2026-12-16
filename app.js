@@ -65,7 +65,7 @@ const C = {
 const B0 = {
   blue:    { title:'블루 룩 촬영', status:'progress', date:'12월 29일 촬영 · 팀원 3명', shoot:'2026-12-29', hero:'model', cands:['fabric','leather','studio','buckle','jacket','flatlay','diffuse','watch','denimshirt','window','strap'], sel:['fabric'], days:6 },
   caramel: { title:'캐러멜 백 클로즈업', status:'review', date:'12월 23일 촬영 · 팀원 3명', shoot:'2026-12-23', hero:'board-caramel', cands:['leather','strap','watch','buckle'], sel:[], days:2 },
-  winter:  { title:'윈터 데님 룩북', status:'done', date:'12월 8일 촬영 · 버전 2 발행', hero:'board-winter', cands:['denimshirt','jacket','flatlay','window'], sel:['denimshirt','jacket','flatlay','window'], published:true },
+  winter:  { title:'윈터 데님 룩북', status:'done', date:'12월 8일 촬영 · 버전 2 발행', hero:'board-winter', cands:['denimshirt','jacket','flatlay','window'], sel:['denimshirt','jacket','flatlay','window'], published:true, ver:2 },
   studio:  { title:'스튜디오 조명 테스트', status:'draft', date:'촬영일 미정 · 나 혼자', hero:'board-studio', cands:['studio','diffuse','window'], sel:[] },
 };
 const STATUS = { progress:['진행 중',''], review:['검토 중','review'], done:['발행됨','done'], draft:['초안','draft'] };
@@ -76,10 +76,12 @@ const MAX = 10;
 const addExtra = id => { const e = S.extra[id]; C[id] = Object.assign({}, C[e.src], { title: e.title, gallery: null, comments: [], extra: true }, e.img ? { img: e.img, pin: e.pin, tone: '핀에서 가져온 사진 · 색감 분석 중', tags: ['핀'] } : {}); };
 /* ---------- state ---------- */
 const KEY = 'shotbrief-state-v1';
-const fresh = () => ({ theme:'dark', loggedIn:false, boards: JSON.parse(JSON.stringify(B0)), favs:['fabric','studio','buckle'], my:{}, notes:{ fabric:'원단 결이 보이도록 측광으로 근접 촬영' }, notifs:true, notifPrefs:{ comment:true, review:true, publish:false }, extraCount:0 });
+const fresh = () => ({ theme:'dark', loggedIn:false, boards: JSON.parse(JSON.stringify(B0)), favs:['fabric','studio','buckle'], my:{}, notes:{ fabric:'원단 결이 보이도록 측광으로 근접 촬영', denimshirt:'소매 롤업, 브라운 벨트 고정 · 정면 소프트라이트', jacket:'창문 측면광으로 재킷 질감 강조, 가방은 어깨에 짧게', flatlay:'탑뷰 확산광, 데님과 가죽 비율 6:4', window:'오후 3시 창가 사선광, 창틀 그림자 살리기' }, notifs:true, notifPrefs:{ comment:true, review:true, publish:false }, extraCount:0 });
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); }
 if (S.extra) Object.keys(S.extra).forEach(addExtra);
+if (S.boards.winter && !S.boards.winter.ver) S.boards.winter.ver = 2;
+['denimshirt','jacket','flatlay','window'].forEach(k => { if (!S.notes[k]) S.notes[k] = fresh().notes[k]; });
 ['blue', 'caramel', 'winter'].forEach(k => { const b = S.boards[k]; if (b && /^11월/.test(b.date)) { b.date = B0[k].date; b.shoot = B0[k].shoot; } });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -247,7 +249,7 @@ R.board = (bid) => {
     <div class="topbar overlay" style="padding:0 4px"><button class="back-link" data-back="#/home">${I.back}보드 목록</button><div style="display:flex">
       <button class="icon-btn" data-go="#/add/${bid}" aria-label="후보 추가">${I.plus}</button><button class="icon-btn" data-go="#/search" aria-label="검색">${I.search}</button><button class="icon-btn" data-act="boardMore" data-b="${bid}" aria-label="더보기">${I.more}</button></div></div>
     <div class="inner"><div class="row">${statusTag(b.status)} <span>${esc(b.date)}${dday(b)}</span></div><h1 class="serif">${esc(b.title)}</h1><p class="meta">후보 ${b.cands.length}장 · 의견 ${opinions}개${b.days ? ` · 검토 링크 ${b.days}일 남음` : b.published ? ' · 공유본 발행됨' : ''}</p></div></div>
-  <div class="tabs" role="tablist">${[['all','전체'],['sel','최종 후보'],['fav','즐겨찾기'],['cm','의견']].map(([k,l]) => `<button role="tab" class="${boardTab===k?'on':''}" data-act="boardTab" data-t="${k}">${l} ${n[k]}</button>`).join('')}</div>
+  <div class="tabs" role="tablist">${[['all','전체'],['sel','최종 후보'],['fav','즐겨찾기'],['cm','의견 있음']].map(([k,l]) => `<button role="tab" class="${boardTab===k?'on':''}" data-act="boardTab" data-t="${k}">${l} ${n[k]}</button>`).join('')}</div>
   <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px 10px 14px">
     <button class="text-btn" style="display:flex;gap:6px;align-items:center;padding:12px 6px" data-act="boardSort">${I.sort}${{recent:'최근 추가순',comments:'의견 많은 순',name:'이름순'}[boardSort]}</button>
     <div style="display:flex"><button class="icon-btn" data-act="view" data-v="grid" aria-label="그리드 보기" style="${boardView==='grid'?'background:var(--surface2)':''}">${I.grid}</button><button class="icon-btn" data-act="view" data-v="list" aria-label="목록 보기" style="${boardView==='list'?'background:var(--surface2)':''}">${I.list}</button></div></div>
