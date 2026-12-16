@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
     if (!img.ok) { res.status(404).json({ error: 'image' }); return; }
     const b64 = Buffer.from(await img.arrayBuffer()).toString('base64');
     const mime = img.headers.get('content-type') || 'image/jpeg';
-    let last = null;
+    let last = null; const tries = [];
     for (const model of ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']) {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
@@ -25,8 +25,8 @@ module.exports = async (req, res) => {
         res.setHeader('Cache-Control', 's-maxage=604800');
         res.status(200).json(j); return;
       }
-      last = r.status; if (![429, 500, 502, 503, 404].includes(r.status)) break;
+      last = r.status; tries.push(model + ':' + r.status + ':' + (await r.text()).slice(0, 160)); if (![429, 500, 502, 503, 404].includes(r.status)) break;
     }
-    res.status(502).json({ error: 'ai ' + last });
+    res.status(502).json({ error: 'ai ' + last, tries });
   } catch (e) { res.status(500).json({ error: 'server error' }); }
 };
